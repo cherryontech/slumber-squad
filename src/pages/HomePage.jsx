@@ -35,7 +35,9 @@ const outlineButton =
 
 // The hero photo. Drop the image at public/images/hero.jpg and it shows up;
 // until then (or if it fails to load) a soft placeholder fills the space.
-// TODO (team): add the final photo.
+// Photo: "three women beside table looking at MacBook" by Christina @
+// wocintechchat.com M (@wocintechchat) on Unsplash, Unsplash License.
+// object-[65%_30%] keeps the three faces in frame when it crops.
 function HeroImage() {
   const [failed, setFailed] = useState(false);
 
@@ -51,7 +53,7 @@ function HeroImage() {
           src="/images/hero.jpg"
           alt=""
           onError={() => setFailed(true)}
-          className="absolute inset-0 h-full w-full object-cover"
+          className="absolute inset-0 h-full w-full object-cover object-[65%_30%]"
         />
       )}
       {/* Fades the photo into the purple on the left, like the design

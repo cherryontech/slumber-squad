@@ -8,14 +8,20 @@ import { useStoredState } from "../lib/storage.js";
 // "Newest" and "Shortest" only appear once some tasks have an `updated`
 // date or `minutes`, so the menu never offers a sort that does nothing.
 const SORT_OPTIONS = [
-  { value: "popular", label: "Most popular", needs: null },
+  { value: "popular", label: "Popular", needs: null },
   { value: "newest", label: "Newest", needs: "updated" },
   { value: "shortest", label: "Shortest", needs: "minutes" },
 ];
 
-// One page per work area, e.g. #work-areas/ux-ui.
+// One page per work area, e.g. /work-areas/ux-ui (Figma: Final - ux-ui).
 // Everything on it comes from that area's entry in data/workAreas.js,
-// so every area gets this page for free.
+// so every available area gets this page for free.
+//
+// Tasks with a tutorial are listed first as clickable white cards
+// ("1 task available"); tasks without one go under "Coming soon" as gray,
+// non-clickable cards. The stage, Tool and Sort filters apply to both.
+// The count is a live region, so changing a filter announces
+// "1 task available, 2 coming soon".
 function WorkAreaPage({ area }) {
   const { name, intro, stages = [], tasks } = area;
 
@@ -75,41 +81,53 @@ function WorkAreaPage({ area }) {
     return filtered; // "popular" = the order in workAreas.js
   }, [tasks, stage, tool, sort]);
 
-  const count = visibleTasks.length;
+  const ready = visibleTasks.filter((task) => task.hasTutorial);
+  const soon = visibleTasks.filter((task) => !task.hasTutorial);
 
   return (
-    <div className="flex-1">
+    <div className="flex flex-1 flex-col">
       {/* White intro band */}
-      <div className="bg-white px-6 pt-14 pb-14 sm:px-10 lg:px-[5%]">
+      <div className="flex flex-col gap-8 bg-white px-6 pt-8 pb-12 sm:px-10 lg:px-20">
         <Breadcrumb
           items={[
             { label: "Home", href: "/" },
             { label: "All work areas", href: "/work-areas" },
+            { label: name, current: true },
           ]}
         />
-        <h1 className="mt-8 text-4xl break-words sm:text-5xl">{name}</h1>
-        {intro && <p className="mt-4 max-w-4xl">{intro}</p>}
+        <div className="flex flex-col gap-2">
+          <h1 className="text-4xl break-words sm:text-5xl sm:leading-[60px]">
+            {name}
+          </h1>
+          {intro && <p className="text-base leading-[22px]">{intro}</p>}
+        </div>
       </div>
 
       {/* Tasks */}
       <section
         aria-labelledby="tasks-heading"
-        className="px-6 py-6 sm:px-10 lg:px-[5%]"
+        className="flex flex-1 flex-col gap-4 px-6 py-6 sm:px-10 lg:px-20"
       >
         <h2 id="tasks-heading" className="sr-only">
           Tasks
         </h2>
 
-        {stages.length > 0 && (
+        {stages.length > 1 && (
           <StageFilter stages={stages} selected={stage} onSelect={setStage} />
         )}
 
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           {/* aria-live announces the new count when a filter changes */}
-          <p aria-live="polite" className="text-sm font-semibold">
-            {count} {count === 1 ? "task" : "tasks"}
+          <p
+            aria-live="polite"
+            className="text-base leading-[18px] font-semibold"
+          >
+            {ready.length} {ready.length === 1 ? "task" : "tasks"} available
+            {soon.length > 0 && (
+              <span className="sr-only">, {soon.length} coming soon</span>
+            )}
           </p>
-          <div className="flex flex-wrap gap-3">
+          <div className="flex flex-wrap gap-4">
             {toolOptions.length > 1 && (
               <SelectPill
                 label="Tool"
@@ -130,18 +148,44 @@ function WorkAreaPage({ area }) {
         </div>
 
         {/* auto-rows-fr: every task card matches the tallest one */}
-        {count > 0 ? (
-          <ul className="mt-4 grid auto-rows-fr gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {visibleTasks.map((task) => (
+        {ready.length > 0 && (
+          <ul className="grid auto-rows-fr gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {ready.map((task) => (
               <li key={task.slug} className="grid">
-                {/* task.href links to its tutorial (or "coming soon") page */}
                 <TaskCard {...task} />
               </li>
             ))}
           </ul>
-        ) : (
-          <p className="mt-6 rounded-2xl border border-dashed border-brand-line bg-white p-6 text-ink-muted">
-            No tasks here yet. Try another stage or tool.
+        )}
+
+        {soon.length > 0 && (
+          <section
+            aria-labelledby="soon-heading"
+            className="mt-4 flex flex-col gap-2"
+          >
+            <h3
+              id="soon-heading"
+              className="flex items-center gap-2.5 text-base leading-[18px] font-semibold"
+            >
+              <span
+                aria-hidden="true"
+                className="h-3 w-3 shrink-0 rounded-full bg-[#8e8e8e]"
+              />
+              Coming soon
+            </h3>
+            <ul className="grid auto-rows-fr gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {soon.map((task) => (
+                <li key={task.slug} className="grid">
+                  <TaskCard {...task} headingLevel={4} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {visibleTasks.length === 0 && (
+          <p className="rounded-xl border border-dashed border-card-line bg-white p-6 text-ink-muted">
+            No tutorials for this stage yet. Try another stage or tool.
           </p>
         )}
       </section>

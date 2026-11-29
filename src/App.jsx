@@ -47,15 +47,18 @@ function getRoute() {
   const areaMatch = path.match(/^\/work-areas\/([\w-]+)$/);
   if (areaMatch) {
     const area = getWorkArea(areaMatch[1]);
-    // Unknown slug (typo, old link) falls back to the full list
-    return area ? { page: "work-area", area } : { page: "work-areas" };
+    // Unknown slug (typo, old link) or a "coming soon" area without its
+    // own page yet falls back to the full list
+    return area?.available
+      ? { page: "work-area", area }
+      : { page: "work-areas" };
   }
 
   const taskMatch = path.match(TASK_ROUTE);
   if (taskMatch) {
     const [, areaSlug, taskSlug, step, done] = taskMatch;
     const area = getWorkArea(areaSlug);
-    if (!area) return { page: "work-areas" };
+    if (!area?.available) return { page: "work-areas" };
     const task = getTask(area, taskSlug);
     // Unknown task falls back to its work area
     if (!task) return { page: "work-area", area };

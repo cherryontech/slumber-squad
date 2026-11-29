@@ -24,6 +24,8 @@
   --color-ink-muted: #5c5c5c;
   --color-line: #cacaca;
   --color-card-line: #bbaacc; /* card borders in the Final MVP designs */
+  --color-muted-surface: #eeeeee; /* Neutral/200: "Coming soon" cards */
+  --color-muted-text: #4b4b4b; /* Neutral/600: task names in lists */
 
   /* The UI kit uses SF Pro. It's Apple's system font, so Mac and iPhone
      use it directly; Windows and Android (and NVDA testing) get Inter,

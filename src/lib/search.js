@@ -125,11 +125,9 @@ export function searchTasks(query) {
 }
 
 // For "No exact matches": loosely related tasks (3-letter stems count),
-// falling back to the homepage's popular tasks.
+// falling back to a few popular tasks (POPULAR_TASKS).
 export function closestTasks(query, count = 3) {
   const loose = score(searchTerms(query), 3).map((result) => result.task);
-  const popular = POPULAR_TASKS.map(({ href }) =>
-    ALL_TASKS.find((task) => task.href === href)
-  ).filter(Boolean);
+  const popular = POPULAR_TASKS;
   return [...new Set([...loose, ...popular])].slice(0, count);
 }

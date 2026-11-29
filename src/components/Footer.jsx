@@ -3,7 +3,7 @@
 // "About, current page".
 function Footer({ page }) {
   return (
-    <footer className="bg-white">
+    <footer className="bg-white shadow-[0_-2px_6.8px_rgba(0,0,0,0.05)]">
       <nav aria-label="Footer" className="px-6 py-6 sm:px-10 lg:px-20">
         <a
           href="/about"

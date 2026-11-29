@@ -23,6 +23,7 @@
      "Tutorial · 15 min" (the mockup's lighter gray fails contrast) */
   --color-ink-muted: #5c5c5c;
   --color-line: #cacaca;
+  --color-card-line: #bbaacc; /* card borders in the Final MVP designs */
 
   /* The UI kit uses SF Pro. It's Apple's system font, so Mac and iPhone
      use it directly; Windows and Android (and NVDA testing) get Inter,

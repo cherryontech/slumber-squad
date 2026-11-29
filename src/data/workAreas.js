@@ -288,7 +288,7 @@ const AREAS = [
     name: "Project Management",
     description: "Research, plan and prioritize.",
     intro: "",
-    featured: true,
+    featured: false,
     stages: [
       {
         name: "Initiate",

@@ -1,7 +1,7 @@
 import { useId } from "react";
 import CountPill from "./CountPill.jsx";
 
-// Homepage card for one work area. The whole card is clickable,
+// Homepage card for one work area (Figma: work-area-card). The whole card is clickable,
 // but only the title is the actual link (the "stretched link" pattern):
 // the link's ::after covers the card, so mouse users can click anywhere,
 // while screen readers hear one short link name ("UX/UI") instead of
@@ -24,29 +24,35 @@ function WorkAreaCard({
   const countId = `${id}-count`;
 
   return (
-    <article className="relative flex flex-col gap-4 rounded-2xl border border-brand-line bg-white p-4 transition-shadow hover:shadow-md has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-brand">
-      <div className="flex items-start justify-between gap-4">
-        <Heading className="text-xl font-semibold">
-          <a
-            href={href}
-            aria-describedby={
-              description ? `${descriptionId} ${countId}` : countId
-            }
-            className="after:absolute after:inset-0 after:rounded-2xl focus:outline-none"
+    <article className="relative flex h-full flex-col justify-between gap-2 rounded-xl border border-card-line bg-white p-4 transition-shadow hover:shadow-md has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-brand">
+      <div className="flex flex-col gap-2">
+        <div className="flex items-center justify-between gap-2">
+          <Heading className="text-xl leading-7 font-semibold">
+            <a
+              href={href}
+              aria-describedby={
+                description ? `${descriptionId} ${countId}` : countId
+              }
+              className="after:absolute after:inset-0 after:rounded-xl focus:outline-none"
+            >
+              {name}
+            </a>
+          </Heading>
+          {/* Decorative arrow: the link text already says where it goes */}
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            className="h-4 w-4 shrink-0 fill-none stroke-ink stroke-2"
           >
-            {name}
-          </a>
-        </Heading>
-        {/* Decorative arrow: the link text already says where it goes */}
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 24 24"
-          className="mt-1 h-5 w-5 shrink-0 fill-none stroke-ink stroke-2"
-        >
-          <path d="M7 17 17 7M8 7h9v9" strokeLinecap="round" />
-        </svg>
+            <path d="M7 17 17 7M8 7h9v9" strokeLinecap="round" />
+          </svg>
+        </div>
+        {description && (
+          <p id={descriptionId} className="text-base leading-[22px]">
+            {description}
+          </p>
+        )}
       </div>
-      {description && <p id={descriptionId}>{description}</p>}
       <div>
         <CountPill id={countId} count={taskCount} />
       </div>

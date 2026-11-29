@@ -27,7 +27,8 @@ import { TUTORIALS } from "./tutorials.js";
 //   tools        AI tools the guide covers, e.g. ["Claude", "ChatGPT"]
 //   format       e.g. "Tutorial"
 //   minutes      estimated time to complete
-//   updated      last updated date, "YYYY-MM-DD"
+//   updated      optional last updated date, "YYYY-MM-DD". Only add a
+//                real one: the card then shows "2d" and a Newest sort appears
 //
 // Every task also gets, automatically (see the bottom of this file):
 //   slug         from the title, used in the URL: /work-areas/<area>/<slug>
@@ -35,7 +36,7 @@ import { TUTORIALS } from "./tutorials.js";
 //   href         link to its tutorial; only tasks WITH a tutorial get one.
 //                The rest show as "Coming soon" and aren't clickable.
 //
-// TODO (content team): tools / format / minutes / updated are PLACEHOLDERS
+// TODO (content team): tools / format / minutes are PLACEHOLDERS
 // right now (see PLACEHOLDER_DETAILS below) so the Tool and Sort menus and
 // the card details have something to show. Add real values to a task here
 // and they replace the placeholder for that task.
@@ -195,7 +196,7 @@ export function slugify(text) {
 }
 
 // TODO (content team): placeholder card details, rotated across tasks so
-// the Tool filter and the Newest / Shortest sorts have something to work
+// the Tool filter and the Shortest sort have something to work
 // with. Delete this once real values are filled in above.
 const PLACEHOLDER_TOOLS = [
   ["Claude", "ChatGPT", "Copilot"],
@@ -205,17 +206,13 @@ const PLACEHOLDER_TOOLS = [
   ["ChatGPT", "Copilot", "Gemini"],
 ];
 const PLACEHOLDER_MINUTES = [15, 10, 20, 15, 25, 10];
-// Placeholder "updated" dates count back from today, so cards always show
-// recent ones ("2d") like the designs.
-const DAY = 86_400_000;
+// No placeholder "updated" dates: a made-up date would mislead people.
 
 function placeholderDetails(index) {
-  const updated = new Date(Date.now() - (2 + ((index * 3) % 12)) * DAY);
   return {
     tools: PLACEHOLDER_TOOLS[index % PLACEHOLDER_TOOLS.length],
     format: "Tutorial",
     minutes: PLACEHOLDER_MINUTES[index % PLACEHOLDER_MINUTES.length],
-    updated: updated.toISOString().slice(0, 10),
   };
 }
 

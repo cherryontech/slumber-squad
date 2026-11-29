@@ -1,7 +1,9 @@
 import Logo from "./Logo.jsx";
+import ThemeToggle from "./ThemeToggle.jsx";
 
 // Site header (Figma: site-header): the GroundWork logo on the left, linking
-// home, and an "Explore Work Areas" button on the right.
+// home, and an "Explore Work Areas" button and the light/dark mode toggle
+// on the right.
 // `page` marks the button with aria-current="page" while you're on the
 // All work areas page, so screen readers say "Explore Work Areas, current
 // page".
@@ -35,15 +37,20 @@ function Header({ page }) {
           <span className="sr-only">, home</span>
         </a>
 
-        <nav aria-label="Main">
-          <a
-            href="/work-areas"
-            aria-current={page === "work-areas" ? "page" : undefined}
-            className="inline-block rounded-full border border-brand px-5 py-2 text-base leading-[22px] font-semibold text-brand hover:bg-brand-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand aria-[current=page]:bg-brand-soft"
-          >
-            Explore Work Areas
-          </a>
-        </nav>
+        <div className="flex items-center gap-3">
+          <nav aria-label="Main">
+            <a
+              href="/work-areas"
+              aria-current={page === "work-areas" ? "page" : undefined}
+              className="inline-block rounded-full border border-brand px-5 py-2 text-base leading-[22px] font-semibold text-brand hover:bg-brand-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand aria-[current=page]:bg-brand-soft"
+            >
+              {/* Just "Work Areas" on small phones so the header fits on
+                  one line; the link still says where it goes */}
+              <span className="max-sm:hidden">Explore </span>Work Areas
+            </a>
+          </nav>
+          <ThemeToggle />
+        </div>
       </div>
     </header>
   );

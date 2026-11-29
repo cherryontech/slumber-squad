@@ -18,7 +18,7 @@ function ComingSoonPage({ area, task }) {
   const suggestions = READY_TASKS.filter((ready) => ready.href !== task.href);
 
   return (
-    <div className="flex-1 px-6 py-14 sm:px-10 lg:px-[5%]">
+    <div className="flex-1 px-6 py-14 sm:px-10 lg:px-20">
       <Breadcrumb
         items={[
           { label: "Home", href: "/" },
@@ -26,7 +26,7 @@ function ComingSoonPage({ area, task }) {
           { label: area.name, href: `/work-areas/${area.slug}` },
         ]}
       />
-      <div className="mt-8 max-w-2xl rounded-3xl border border-dashed border-brand-line bg-white p-6 sm:p-10">
+      <div className="mt-8 max-w-2xl rounded-2xl border border-dashed border-card-line bg-white p-6 sm:p-10">
         <p className="text-sm font-semibold text-brand">
           {area.name} · {task.stage}
         </p>

@@ -51,7 +51,7 @@ function CopyButton({ text, label = "Copy prompt", what = "Prompt" }) {
         <svg
           aria-hidden="true"
           viewBox="0 0 24 24"
-          className="h-4 w-4 fill-none stroke-current stroke-2"
+          className="h-5 w-5 fill-none stroke-current stroke-[1.75]"
         >
           {status === "copied" ? (
             <path d="m5 12 5 5 9-10" strokeLinecap="round" />

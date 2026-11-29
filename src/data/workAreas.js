@@ -513,7 +513,7 @@ export const WORK_AREAS = AREAS.map((area) => ({
         ...placeholderDetails(index),
         ...task, // real values win over placeholders
         slug,
-        href: `#work-areas/${area.slug}/${slug}`,
+        href: `/work-areas/${area.slug}/${slug}`,
       };
     }),
 }));
@@ -538,5 +538,5 @@ export const POPULAR_TASKS = [
   { area: "Data Analysis", task: "Clean messy data" },
 ].map(({ area, task }) => {
   const match = ALL_TASKS.find((t) => t.area.name === area && t.title === task);
-  return { area, task, href: match?.href ?? "#work-areas" };
+  return { area, task, href: match?.href ?? "/work-areas" };
 });

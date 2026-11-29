@@ -32,7 +32,7 @@ function WorkAreasPage() {
                   className="text-xl font-semibold"
                 >
                   <a
-                    href={`#work-areas/${area.slug}`}
+                    href={`/work-areas/${area.slug}`}
                     className="underline-offset-4 hover:text-brand hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
                   >
                     {area.name}

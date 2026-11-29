@@ -96,7 +96,7 @@ function NoResults({ query }) {
           ))}
         </ul>
         <a
-          href="#work-areas"
+          href="/work-areas"
           className="mt-6 inline-block rounded-full border-2 border-brand bg-white px-4 py-1.5 font-semibold text-brand hover:bg-brand-line focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
         >
           Browse all work areas instead
@@ -260,7 +260,7 @@ function SearchPage({ query }) {
     <div className="flex-1 px-6 py-10 sm:px-10 lg:px-[5%]">
       <Breadcrumb
         items={[
-          { label: "Home", href: "#" },
+          { label: "Home", href: "/" },
           { label: "Search results", current: true },
         ]}
       />

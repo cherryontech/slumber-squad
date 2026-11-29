@@ -43,7 +43,7 @@ function TutorialFinishedPage({ area, task }) {
           Done! That's one more tool in your toolkit.
         </p>
         <a
-          href={`#work-areas/${area.slug}`}
+          href={`/work-areas/${area.slug}`}
           className="mt-6 rounded-full bg-brand px-5 py-2 text-sm font-semibold text-white hover:bg-brand-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
         >
           Explore more tasks

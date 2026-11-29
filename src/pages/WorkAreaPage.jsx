@@ -83,8 +83,8 @@ function WorkAreaPage({ area }) {
       <div className="bg-white px-6 pt-14 pb-14 sm:px-10 lg:px-[5%]">
         <Breadcrumb
           items={[
-            { label: "Home", href: "#" },
-            { label: "All work areas", href: "#work-areas" },
+            { label: "Home", href: "/" },
+            { label: "All work areas", href: "/work-areas" },
           ]}
         />
         <h1 className="mt-8 text-4xl break-words sm:text-5xl">{name}</h1>

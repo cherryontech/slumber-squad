@@ -1,8 +1,8 @@
 import { ALL_TASKS, POPULAR_TASKS } from "../data/workAreas.js";
 
-// Link to the search page for a query: "#search?q=user%20interviews"
+// Link to the search page for a query: "/search?q=user%20interviews"
 export function searchHref(query) {
-  return `#search?q=${encodeURIComponent(query.trim())}`;
+  return `/search?q=${encodeURIComponent(query.trim())}`;
 }
 
 // Simple keyword search over every task, run in the browser (no backend).

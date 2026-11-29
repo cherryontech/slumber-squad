@@ -92,9 +92,9 @@ function TutorialStepPage({ area, task, tutorial, stepNumber }) {
       <div className="px-6 pt-14 pb-12 sm:px-10 lg:px-[5%]">
         <Breadcrumb
           items={[
-            { label: "Home", href: "#" },
-            { label: "All work areas", href: "#work-areas" },
-            { label: area.name, href: `#work-areas/${area.slug}` },
+            { label: "Home", href: "/" },
+            { label: "All work areas", href: "/work-areas" },
+            { label: area.name, href: `/work-areas/${area.slug}` },
           ]}
         />
         <h1 className="mt-8 text-4xl break-words sm:text-5xl">

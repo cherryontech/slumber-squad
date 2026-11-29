@@ -43,7 +43,7 @@ function HomePage() {
             Explore practical AI guidance by discipline
           </p>
           <a
-            href="#work-areas"
+            href="/work-areas"
             className="mt-6 inline-block rounded-full border-2 border-brand px-4 py-1.5 font-semibold text-brand hover:bg-brand-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
           >
             See all work areas
@@ -57,7 +57,7 @@ function HomePage() {
                 name={area.name}
                 description={area.description}
                 taskCount={area.tasks.length}
-                href={`#work-areas/${area.slug}`}
+                href={`/work-areas/${area.slug}`}
               />
             </li>
           ))}

@@ -10,9 +10,9 @@ import { getProgress } from "../lib/storage.js";
 //
 // Accessibility:
 // - "On this page" is a <nav> with a numbered list of the 7 sections.
-//   Because the site uses #hash routing, a normal "#section" link would
-//   change the page, so each link scrolls to its section and moves focus
-//   to the section heading instead (screen readers read it right away).
+//   Each link points at its section heading ("#prompt-heading"). The click
+//   handler also moves keyboard focus to that heading, so screen readers
+//   read it right away and the next Tab continues from there.
 // - The section you're reading is highlighted in the list and marked
 //   aria-current (NVDA: "current").
 // - The "01", "02" badges are hidden from screen readers; the ordered list
@@ -122,9 +122,9 @@ function TutorialPage({ area, task, tutorial }) {
       <div className="px-6 pt-6 pb-8 sm:px-10 lg:px-[5%]">
         <Breadcrumb
           items={[
-            { label: "Home", href: "#" },
-            { label: "All work areas", href: "#work-areas" },
-            { label: area.name, href: `#work-areas/${area.slug}` },
+            { label: "Home", href: "/" },
+            { label: "All work areas", href: "/work-areas" },
+            { label: area.name, href: `/work-areas/${area.slug}` },
           ]}
         />
         <div className="mt-6 rounded-2xl bg-brand-soft px-6 py-6 sm:px-8">
@@ -167,7 +167,7 @@ function TutorialPage({ area, task, tutorial }) {
             {SECTIONS.map((section, index) => (
               <li key={section.id}>
                 <a
-                  href={task.href}
+                  href={`#${section.id}-heading`}
                   aria-current={
                     activeSection === section.id ? "true" : undefined
                   }

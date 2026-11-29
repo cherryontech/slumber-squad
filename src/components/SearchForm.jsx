@@ -1,8 +1,9 @@
 import { useId, useRef, useState } from "react";
+import { navigate } from "../lib/history.js";
 import { searchHref } from "../lib/search.js";
 
 // The task search box, used in the homepage hero and on the search page.
-// Submitting goes to #search?q=..., which shows the results page.
+// Submitting goes to /search?q=..., which shows the results page.
 //
 // Accessibility:
 // - role="search" makes it a search landmark (NVDA: D key / landmarks list)
@@ -26,11 +27,11 @@ function SearchForm({
   function handleSubmit(event) {
     event.preventDefault(); // stop the browser from reloading the page
     const href = searchHref(query);
-    if (window.location.hash === href) {
+    if (window.location.pathname + window.location.search === href) {
       // Same search again: no page change, so just re-announce the results
       document.querySelector("main h1")?.focus();
     } else {
-      window.location.hash = href;
+      navigate(href);
     }
   }
 

@@ -21,9 +21,9 @@ function ComingSoonPage({ area, task }) {
     <div className="flex-1 px-6 py-14 sm:px-10 lg:px-[5%]">
       <Breadcrumb
         items={[
-          { label: "Home", href: "#" },
-          { label: "All work areas", href: "#work-areas" },
-          { label: area.name, href: `#work-areas/${area.slug}` },
+          { label: "Home", href: "/" },
+          { label: "All work areas", href: "/work-areas" },
+          { label: area.name, href: `/work-areas/${area.slug}` },
         ]}
       />
       <div className="mt-8 max-w-2xl rounded-3xl border border-dashed border-brand-line bg-white p-6 sm:p-10">
@@ -39,7 +39,7 @@ function ComingSoonPage({ area, task }) {
         </p>
         <ul className="mt-4 grid gap-2">
           <li>
-            <a href={`#work-areas/${area.slug}`} className={linkClass}>
+            <a href={`/work-areas/${area.slug}`} className={linkClass}>
               More {area.name} tasks
             </a>
           </li>
@@ -51,7 +51,7 @@ function ComingSoonPage({ area, task }) {
             </li>
           ))}
           <li>
-            <a href="#work-areas" className={linkClass}>
+            <a href="/work-areas" className={linkClass}>
               Browse all work areas
             </a>
           </li>

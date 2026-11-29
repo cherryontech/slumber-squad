@@ -10,47 +10,48 @@ import TutorialStepPage from "./pages/TutorialStepPage.jsx";
 import TutorialFinishedPage from "./pages/TutorialFinishedPage.jsx";
 import ComingSoonPage from "./pages/ComingSoonPage.jsx";
 import SearchPage from "./pages/SearchPage.jsx";
-import ContactPage from "./pages/ContactPage.jsx";
+import AboutPage from "./pages/AboutPage.jsx";
 import { getTask, getWorkArea } from "./data/workAreas.js";
 import { getTutorial } from "./data/tutorials.js";
-import { startHistory, trackNavigation } from "./lib/history.js";
+import { handleLinkClick, startHistory } from "./lib/history.js";
 
-// Simple hash-based routing: the part of the URL after "#" picks the page.
-//   #work-areas                          All work areas
-//   #work-areas/ux-ui                    one work area's page
-//   #work-areas/ux-ui/<task>             a task: its tutorial overview, or
+// Routing: the page address picks the page (lib/history.js explains how).
+//   /                                    homepage
+//   /work-areas                          All work areas
+//   /work-areas/ux-ui                    one work area's page
+//   /work-areas/ux-ui/<task>             a task: its tutorial overview, or
 //                                        "coming soon" if it has no tutorial
-//   #work-areas/ux-ui/<task>/step-2      one tutorial step
-//   #work-areas/ux-ui/<task>/done        "Tutorial finished"
-//   #search?q=user%20interviews          search results
-//   #contact                             contact page
-//   #questions                           questions page
+//   /work-areas/ux-ui/<task>/step-2      one tutorial step
+//   /work-areas/ux-ui/<task>/done        "Tutorial finished"
+//   /search?q=user%20interviews          search results
+//   /about                               About page
+//   /questions                           questions page
 //   anything else                        homepage
-// No extra library needed, and Netlify serves it without redirect rules.
 // If the squad adds React Router later, this is the only place to change.
 const TASK_ROUTE =
-  /^#work-areas\/([\w-]+)\/([\w-]+)(?:\/(?:step-(\d+)|(done)))?$/;
+  /^\/work-areas\/([\w-]+)\/([\w-]+)(?:\/(?:step-(\d+)|(done)))?$/;
 
 function getRoute() {
-  const hash = window.location.hash;
+  // "/work-areas/" and "/work-areas" are the same page
+  const path = window.location.pathname.replace(/\/+$/, "") || "/";
 
-  if (hash === "#work-areas") return { page: "work-areas" };
-  if (hash === "#questions") return { page: "questions" };
-  if (hash === "#contact") return { page: "contact" };
+  if (path === "/work-areas") return { page: "work-areas" };
+  if (path === "/questions") return { page: "questions" };
+  if (path === "/about") return { page: "about" };
 
-  if (hash === "#search" || hash.startsWith("#search?")) {
-    const params = new URLSearchParams(hash.slice("#search?".length));
+  if (path === "/search") {
+    const params = new URLSearchParams(window.location.search);
     return { page: "search", query: (params.get("q") ?? "").trim() };
   }
 
-  const areaMatch = hash.match(/^#work-areas\/([\w-]+)$/);
+  const areaMatch = path.match(/^\/work-areas\/([\w-]+)$/);
   if (areaMatch) {
     const area = getWorkArea(areaMatch[1]);
     // Unknown slug (typo, old link) falls back to the full list
     return area ? { page: "work-area", area } : { page: "work-areas" };
   }
 
-  const taskMatch = hash.match(TASK_ROUTE);
+  const taskMatch = path.match(TASK_ROUTE);
   if (taskMatch) {
     const [, areaSlug, taskSlug, step, done] = taskMatch;
     const area = getWorkArea(areaSlug);
@@ -76,7 +77,7 @@ function getRoute() {
 // Each page's browser tab title, so tabs and history are easy to tell apart
 // (screen readers also announce the title when a page loads)
 function getTitle(route) {
-  const site = "slumber-squad";
+  const site = "GroundWork";
   switch (route.page) {
     case "work-areas":
       return `All work areas · ${site}`;
@@ -97,8 +98,8 @@ function getTitle(route) {
       return route.query
         ? `Search results for “${route.query}” · ${site}`
         : `Search · ${site}`;
-    case "contact":
-      return `Contact us · ${site}`;
+    case "about":
+      return `About · ${site}`;
     case "questions":
       return `Tell us a bit about you · ${site}`;
     default:
@@ -122,13 +123,20 @@ function Page({ route }) {
       return <ComingSoonPage {...route} />;
     case "search":
       return <SearchPage query={route.query} />;
-    case "contact":
-      return <ContactPage />;
+    case "about":
+      return <AboutPage />;
     case "questions":
       return <QuestionsPage />;
     default:
       return <HomePage />;
   }
+}
+
+// The page part of the address, used as a React key so each page (and each
+// tutorial step) starts with fresh state. "#section" is left out on purpose:
+// jumping to a section of a page shouldn't reset it.
+function currentUrl() {
+  return window.location.pathname + window.location.search;
 }
 
 // min-h-screen + flex-col lets <main> grow (flex-1) so the
@@ -137,23 +145,23 @@ function App() {
   const [route, setRoute] = useState(getRoute);
   // The URL when this route was picked: used as a React key so each page
   // (and each tutorial step) starts with fresh filters and state
-  const [routeKey, setRouteKey] = useState(() => window.location.hash);
+  const [routeKey, setRouteKey] = useState(currentUrl);
   const isFirstRender = useRef(true);
   const scrollTarget = useRef(0);
 
   useEffect(() => {
-    startHistory();
-    function handleHashChange() {
-      // 0 for a new page; the saved position when you go back to one
-      scrollTarget.current = trackNavigation();
+    // Runs after every navigation (a link click or back/forward), with the
+    // scroll position to restore: 0 for a new page, the saved spot when
+    // you go back to one
+    startHistory((scrollY) => {
+      scrollTarget.current = scrollY;
       setRoute(getRoute());
-      setRouteKey(window.location.hash);
-    }
-    // "hashchange" fires when a link like href="#questions" is clicked,
-    // and when the browser back/forward buttons change the hash
-    window.addEventListener("hashchange", handleHashChange);
-    // Cleanup so we never stack up duplicate listeners
-    return () => window.removeEventListener("hashchange", handleHashChange);
+      setRouteKey(currentUrl());
+    });
+    // Links to pages of this site open without a full reload
+    // (lib/history.js). Pressing Enter on a link fires "click" too.
+    document.addEventListener("click", handleLinkClick);
+    return () => document.removeEventListener("click", handleLinkClick);
   }, []);
 
   useEffect(() => {

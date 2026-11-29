@@ -36,14 +36,16 @@ const outlineButton =
 // until then (or if it fails to load) a soft placeholder fills the space.
 // Photo: "three women beside table looking at MacBook" by Christina @
 // wocintechchat.com M (@wocintechchat) on Unsplash, Unsplash License.
-// object-[65%_30%] keeps the three faces in frame when it crops.
+// On wide screens the hero grows with the window (400–560px tall), so
+// the photo never gets so wide and short that heads get cut off;
+// object-[95%_25%] keeps all three faces in frame when it crops.
 function HeroImage() {
   const [failed, setFailed] = useState(false);
 
   return (
     <div
       aria-hidden="true"
-      className="relative min-h-56 flex-1 overflow-hidden xl:min-h-0"
+      className="relative min-h-64 flex-1 overflow-hidden sm:min-h-[360px] lg:min-h-[420px] xl:min-h-0"
     >
       {failed ? (
         <div className="absolute inset-0 bg-[linear-gradient(135deg,var(--color-brand-line),var(--color-page))]" />
@@ -52,7 +54,7 @@ function HeroImage() {
           src="/images/hero.jpg"
           alt=""
           onError={() => setFailed(true)}
-          className="absolute inset-0 h-full w-full object-cover object-[65%_30%]"
+          className="absolute inset-0 h-full w-full object-cover object-[95%_25%]"
         />
       )}
       {/* Fades the photo into the purple on the left, like the design
@@ -66,8 +68,8 @@ function HomePage() {
   return (
     <div className="flex flex-col gap-16 px-6 pt-10 pb-12 sm:px-10 lg:px-20 lg:pt-16">
       {/* Hero */}
-      <section className="flex flex-col-reverse overflow-hidden rounded-3xl bg-brand-soft xl:flex-row">
-        <div className="flex flex-col gap-3 p-6 sm:p-10 xl:w-[700px] xl:shrink-0 lg:p-16">
+      <section className="flex flex-col-reverse overflow-hidden rounded-3xl bg-brand-soft xl:min-h-[clamp(400px,30vw,560px)] xl:flex-row">
+        <div className="flex flex-col justify-center gap-3 p-6 sm:p-10 xl:w-[700px] xl:shrink-0 lg:p-16">
           <h1 className="text-3xl leading-tight tracking-[-0.02em] sm:text-[40px] sm:leading-[50px]">
             <span className="xl:whitespace-nowrap">
               Learn how you can work with AI —

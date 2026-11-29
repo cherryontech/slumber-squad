@@ -18,6 +18,11 @@
 // and meta to the link, so tabbing to it reads the whole card:
 // "Prepare interview questions, link. Research. Tools: Claude, ChatGPT,
 // Copilot. Tutorial, 15 minutes, updated 2 days ago."
+//
+// Without `href` (no tutorial yet), the card is the gray "Coming soon"
+// card from the designs: not clickable, no arrow, a small "Coming soon"
+// note in its place, and screen readers hear "…, coming soon" after the
+// title.
 
 import { useId } from "react";
 import SpokenText from "./SpokenText.jsx";
@@ -45,10 +50,14 @@ function TaskCard({
   className = "",
 }) {
   const Heading = `h${headingLevel}`;
+  const comingSoon = !href;
   const id = useId();
   const shownTools = tools.slice(0, VISIBLE_TOOLS);
   const hiddenCount = tools.length - shownTools.length;
   const days = updated ? daysAgo(updated) : null;
+  const chipClass = `inline-flex h-[26px] items-center rounded-full px-3 text-base leading-[18px] ${
+    comingSoon ? "bg-white text-ink" : "bg-brand-soft text-brand"
+  }`;
 
   const meta = [
     format && { short: format, spoken: format },
@@ -72,10 +81,10 @@ function TaskCard({
 
   return (
     <article
-      className={`relative flex flex-col gap-4 rounded-2xl border border-brand-line bg-white p-4 ${
-        href
-          ? "transition-shadow hover:shadow-md has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-brand"
-          : ""
+      className={`relative flex flex-col gap-4 rounded-xl border p-4 ${
+        comingSoon
+          ? "border-line bg-muted-surface"
+          : "border-card-line bg-white transition-shadow hover:shadow-md has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-brand"
       } ${className}`}
     >
       {label && (
@@ -97,28 +106,38 @@ function TaskCard({
         </div>
       )}
 
-      <div className="flex items-start justify-between gap-4">
-        <Heading className="text-xl font-semibold">
+      <div className="flex items-start justify-between gap-2">
+        <Heading className="text-xl leading-7 font-semibold">
           {href ? (
             <a
               href={href}
               aria-describedby={describedBy || undefined}
-              className="after:absolute after:inset-0 after:rounded-2xl focus:outline-none"
+              className="after:absolute after:inset-0 after:rounded-xl focus:outline-none"
             >
               <SpokenText text={title} spoken={spoken} />
             </a>
           ) : (
-            <SpokenText text={title} spoken={spoken} />
+            <>
+              <SpokenText text={title} spoken={spoken} />
+              <span className="sr-only">, coming soon</span>
+            </>
           )}
         </Heading>
-        {href && (
+        {href ? (
           <svg
             aria-hidden="true"
             viewBox="0 0 24 24"
-            className="mt-1 h-5 w-5 shrink-0 fill-none stroke-ink stroke-2"
+            className="mt-1.5 h-4 w-4 shrink-0 fill-none stroke-ink stroke-2"
           >
             <path d="M7 17 17 7M8 7h9v9" strokeLinecap="round" />
           </svg>
+        ) : (
+          <span
+            aria-hidden="true"
+            className="mt-1 shrink-0 text-sm whitespace-nowrap text-ink-muted"
+          >
+            Coming soon
+          </span>
         )}
       </div>
 
@@ -130,25 +149,18 @@ function TaskCard({
           <span id={`${id}-tools`} aria-hidden="true" className="sr-only">
             Tools: {tools.join(", ")}.
           </span>
-          <ul aria-label="Tools" className="flex flex-wrap gap-2">
+          <ul aria-label="Tools" className="flex flex-wrap gap-1">
             {tools.map((tool, index) => (
               <li
                 key={tool}
                 // Tools past the first two stay in the list for screen readers
-                className={
-                  index < VISIBLE_TOOLS
-                    ? "rounded-full bg-brand-soft px-3 py-1 text-sm text-brand"
-                    : "sr-only"
-                }
+                className={index < VISIBLE_TOOLS ? chipClass : "sr-only"}
               >
                 {tool}
               </li>
             ))}
             {hiddenCount > 0 && (
-              <li
-                aria-hidden="true"
-                className="rounded-full bg-brand-soft px-3 py-1 text-sm text-brand"
-              >
+              <li aria-hidden="true" className={chipClass}>
                 +{hiddenCount}
               </li>
             )}
@@ -157,7 +169,7 @@ function TaskCard({
       )}
 
       {meta.length > 0 && (
-        <p className="mt-auto text-sm text-ink-muted">
+        <p className="mt-auto text-base leading-[18px] text-ink-muted">
           <span aria-hidden="true">
             {meta.map((item) => item.short).join(" · ")}
           </span>

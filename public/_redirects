@@ -1,0 +1,3 @@
+# Netlify: send every page address to the app, so opening or refreshing
+# a page like /work-areas/ux-ui works (the app picks the page itself).
+/*    /index.html   200

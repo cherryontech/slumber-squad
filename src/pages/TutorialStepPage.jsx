@@ -1,14 +1,12 @@
 import { useEffect } from "react";
 import Breadcrumb from "../components/Breadcrumb.jsx";
+import CopyButton from "../components/CopyButton.jsx";
 import SpokenText from "../components/SpokenText.jsx";
-import {
-  getProgress,
-  resetProgress,
-  saveProgress,
-  useStoredState,
-} from "../lib/storage.js";
+import { getProgress, resetProgress, saveProgress } from "../lib/storage.js";
 
-// One tutorial step, e.g. #work-areas/ux-ui/prepare-interview-questions/step-2
+// One tutorial step, e.g. /work-areas/ux-ui/prepare-interview-questions/step-2
+// (Figma: final-tutorial-step 1–5). The boxes on each step ("panels") come
+// from data/tutorials.js.
 //
 // Accessibility:
 // - The stepper is a <nav> with an ordered list. The current step has
@@ -16,19 +14,19 @@ import {
 //   "completed". On phones the step names are visually hidden to save
 //   space (just the numbered circles show), but screen readers still get them.
 // - After Next / Previous, focus moves to the step's title (data-focus-heading,
-//   see App.jsx), so screen readers announce "Ask AI to find themes" instead
+//   see App.jsx), so screen readers announce "Review your questions" instead
 //   of repeating the tutorial name.
-// - "Same here" is a toggle button (aria-pressed), so NVDA says
-//   "Same here, 8 people, toggle button, not pressed".
+// - Bullet lists are real lists; the purple dots are decorative.
+// - Each prompt has a copy button ("Copy prompt") that announces
+//   "Prompt copied to clipboard".
 //
-// No backend: progress and your "Same here" click are saved in this
-// browser only (lib/storage.js). The count starts from the number in
-// data/tutorials.js, and your own click adds 1.
+// Progress is saved in this browser (lib/storage.js) so the overview can
+// offer "Continue tutorial".
 
 const outlineButton =
-  "rounded-full border-2 border-brand bg-white px-5 py-1.5 font-semibold text-brand hover:bg-brand-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
+  "rounded-full border border-brand bg-white px-[21px] py-2 text-base leading-[22px] font-semibold text-brand hover:bg-brand-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
 const primaryButton =
-  "rounded-full border-2 border-brand bg-brand px-5 py-1.5 font-semibold text-white hover:bg-brand-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
+  "rounded-full border border-brand bg-brand px-[21px] py-2 text-base leading-[22px] font-semibold text-white hover:bg-brand-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
 
 function CheckMark({ className = "" }) {
   return (
@@ -42,20 +40,68 @@ function CheckMark({ className = "" }) {
   );
 }
 
-// Outline "raised hand" icon (decorative)
-function HandIcon() {
+// "Goal" + "What do you want to understand?", or just the text
+function BulletList({ heading, intro, items }) {
   return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 24 24"
-      className="h-4 w-4 shrink-0 fill-none stroke-ink stroke-[1.75]"
-    >
-      <path
-        d="M8 11V5.5a1.5 1.5 0 0 1 3 0V10m0-5.5V4a1.5 1.5 0 0 1 3 0v6m0-4.5a1.5 1.5 0 0 1 3 0V12m0-3.5a1.5 1.5 0 0 1 3 0V15a7 7 0 0 1-7 7h-1a6 6 0 0 1-5-2.7l-2.6-4a1.5 1.5 0 0 1 2.4-1.8L8 15"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
+    <div className="flex flex-col gap-4">
+      <h3 className="text-lg leading-[22px]">{heading}</h3>
+      {intro && <p className="-mt-2 text-base leading-[18px]">{intro}</p>}
+      <ul className="flex flex-col gap-2.5">
+        {items.map((item) => (
+          <li key={item.text} className="text-base leading-[18px]">
+            <span className="flex items-start gap-1">
+              <span
+                aria-hidden="true"
+                className="mt-[5px] h-2 w-2 shrink-0 rounded-full bg-brand"
+              />
+              {item.label ? (
+                <strong className="font-bold">{item.label}:</strong>
+              ) : (
+                item.text
+              )}
+            </span>
+            {item.label && <span className="mt-1 block">{item.text}</span>}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function Panel({ panel }) {
+  const box = "rounded-2xl border border-card-line bg-white p-6";
+
+  if (panel.type === "compare") {
+    return (
+      <div className={`${box} grid gap-6 md:grid-cols-2 md:gap-0`}>
+        <div className="md:pr-6">
+          <BulletList {...panel.left} />
+        </div>
+        <div className="border-t border-card-line pt-6 md:border-t-0 md:border-l md:pt-0 md:pl-6">
+          <BulletList {...panel.right} />
+        </div>
+      </div>
+    );
+  }
+
+  if (panel.type === "prompt") {
+    return (
+      <div className={`${box} flex flex-col gap-3`}>
+        <div className="flex items-start justify-between gap-4">
+          <h3 className="text-lg leading-[22px]">{panel.heading}</h3>
+          <div className="-mt-1 -mr-1">
+            <CopyButton text={panel.text} />
+          </div>
+        </div>
+        <p className="text-base leading-[22px]">{panel.text}</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className={box}>
+      <BulletList {...panel} />
+    </div>
   );
 }
 
@@ -65,22 +111,16 @@ function TutorialStepPage({ area, task, tutorial, stepNumber }) {
   const step = steps[stepNumber - 1];
   const total = steps.length;
 
-  const [sameHere, setSameHere] = useStoredState(
-    `same-here:${key}/step-${stepNumber}`,
-    false
-  );
-  const sameHereCount = (step.sameHere ?? 0) + (sameHere ? 1 : 0);
-
-  // Remember how far you got, so the overview can offer "Continue"
+  // Remember how far you got, so the overview can offer "Continue".
+  // Starting over after finishing resets progress, so the overview
+  // goes back to "Start tutorial" / "Continue" instead of "again".
   useEffect(() => {
-    // Starting over after finishing resets progress, so the overview
-    // goes back to "Start tutorial" / "Continue" instead of "again"
     if (stepNumber === 1 && getProgress(key).done) resetProgress(key);
     saveProgress(key, { step: stepNumber });
   }, [key, stepNumber]);
 
   const previousHref =
-    stepNumber > 1 ? `${task.href}/step-${stepNumber - 1}` : task.href;
+    stepNumber > 1 ? `${task.href}/step-${stepNumber - 1}` : null;
   const nextHref =
     stepNumber < total
       ? `${task.href}/step-${stepNumber + 1}`
@@ -89,42 +129,43 @@ function TutorialStepPage({ area, task, tutorial, stepNumber }) {
   return (
     <div className="flex flex-1 flex-col">
       {/* Light blue title band */}
-      <div className="px-6 pt-14 pb-12 sm:px-10 lg:px-[5%]">
+      <div className="flex flex-col gap-6 px-6 py-10 sm:px-10 lg:px-20 lg:py-12">
         <Breadcrumb
           items={[
-            { label: "Home", href: "#" },
-            { label: "All work areas", href: "#work-areas" },
-            { label: area.name, href: `#work-areas/${area.slug}` },
+            { label: "Home", href: "/" },
+            { label: "All work areas", href: "/work-areas" },
+            { label: area.name, href: `/work-areas/${area.slug}` },
+            { label: task.title, href: task.href },
+            { label: `Step ${stepNumber}`, current: true },
           ]}
         />
-        <h1 className="mt-8 text-4xl break-words sm:text-5xl">
+        <h1 className="text-4xl break-words sm:text-5xl sm:leading-[60px]">
           <SpokenText text={task.title} spoken={task.spoken} />
         </h1>
       </div>
 
-      {/* Light gray content area, full width */}
-      <div className="grid flex-1 gap-8 bg-surface px-6 py-10 sm:px-10 lg:grid-cols-[18rem_1fr] lg:gap-8 lg:px-[5%]">
+      {/* Light gray content area */}
+      <div className="grid flex-1 gap-8 bg-surface px-6 py-10 sm:px-10 lg:grid-cols-[299px_1fr] lg:gap-6 lg:px-20">
         {/* Stepper */}
         <nav aria-label="Tutorial steps" className="lg:self-start">
           <ol className="flex flex-wrap gap-3 lg:flex-col lg:gap-0">
             {steps.map((item, index) => {
               const number = index + 1;
               const isCurrent = number === stepNumber;
-              // Like the mockup: steps before this one are done (purple + check),
-              // this one is solid purple, steps after it are faint purple
+              // Like the mockup: steps before this one are done (purple +
+              // check), this one is solid purple, later ones are faint
               const isDone = number < stepNumber;
-              // Line below this circle: solid purple once you're past it
-              const lineDone = number < stepNumber;
               return (
                 <li
                   key={item.title}
                   className="lg:relative lg:pb-8 lg:last:pb-0"
                 >
+                  {/* Line down to the next circle (desktop, decorative) */}
                   {number < total && (
                     <span
                       aria-hidden="true"
                       className={`absolute top-6 bottom-0 left-[11px] hidden w-0.5 lg:block ${
-                        lineDone ? "bg-brand" : "bg-brand-line"
+                        isDone ? "bg-brand" : "bg-brand-line"
                       }`}
                     />
                   )}
@@ -135,10 +176,10 @@ function TutorialStepPage({ area, task, tutorial, stepNumber }) {
                   >
                     <span
                       aria-hidden="true"
-                      className={`relative flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold max-lg:h-9 max-lg:w-9 max-lg:text-sm ${
+                      className={`relative flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-base leading-[18px] font-semibold max-lg:h-9 max-lg:w-9 ${
                         isCurrent || isDone
-                          ? "bg-brand text-white"
-                          : "bg-brand-line text-brand group-hover:bg-brand-soft"
+                          ? "bg-brand text-surface"
+                          : "bg-brand-soft text-brand group-hover:bg-brand-line"
                       }`}
                     >
                       {isDone ? (
@@ -147,7 +188,7 @@ function TutorialStepPage({ area, task, tutorial, stepNumber }) {
                         number
                       )}
                     </span>
-                    <span className="sr-only text-sm lg:not-sr-only">
+                    <span className="sr-only text-base leading-[18px] lg:not-sr-only">
                       <span className="block font-semibold group-hover:underline">
                         {item.title}
                       </span>
@@ -165,85 +206,54 @@ function TutorialStepPage({ area, task, tutorial, stepNumber }) {
           </ol>
         </nav>
 
-        <div className="min-w-0">
-          <p className="text-sm">
-            Step {stepNumber} of {total}
-          </p>
-          <h2 data-focus-heading className="mt-3 text-2xl font-semibold">
-            {step.title}
-          </h2>
-          <p className="mt-4">{step.summary}</p>
-
-          {/* Image placeholder (decorative until real screenshots exist).
-              TODO: swap for a real image with alt text describing it. */}
-          <svg
-            aria-hidden="true"
-            preserveAspectRatio="none"
-            viewBox="0 0 100 25"
-            className="mt-6 h-60 w-full rounded-2xl border border-line bg-white"
-          >
-            <path
-              d="M0 0 100 25M100 0 0 25"
-              className="stroke-line"
-              strokeWidth="1"
-              vectorEffect="non-scaling-stroke"
-            />
-          </svg>
-
-          {/* What worked / What didn't work first */}
-          <div className="mt-6 grid border-y border-ink py-4 sm:grid-cols-2">
-            <section
-              aria-labelledby="worked-heading"
-              className="pb-4 sm:pr-6 sm:pb-0"
-            >
-              <h3 id="worked-heading" className="text-sm font-semibold">
-                What worked
-              </h3>
-              <p className="mt-3 text-sm">{step.worked}</p>
-            </section>
-            <section
-              aria-labelledby="didnt-heading"
-              className="border-t border-line pt-4 sm:border-t-0 sm:border-l sm:border-ink sm:pt-0 sm:pl-4"
-            >
-              <h3 id="didnt-heading" className="text-sm font-semibold">
-                What didn't work first
-              </h3>
-              <p className="mt-3 text-sm">{step.didnt}</p>
-            </section>
-          </div>
-
-          {/* This tripped others up too */}
-          <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-            <p className="flex min-w-0 flex-1 basis-72 items-start gap-1.5 text-sm">
-              <HandIcon />
-              <span>
-                <strong className="font-semibold">
-                  This tripped others up too:
-                </strong>{" "}
-                {step.trippedUp}
-              </span>
+        <div className="flex min-w-0 flex-col gap-6">
+          <div className="flex flex-col gap-2.5">
+            <p className="text-[17px] leading-[19px]">
+              Step {stepNumber} of {total}
             </p>
-            <button
-              type="button"
-              aria-pressed={sameHere}
-              onClick={() => setSameHere(!sameHere)}
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-ink bg-white px-3 py-1 text-sm hover:bg-brand-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand aria-pressed:border-brand aria-pressed:bg-brand-soft aria-pressed:font-semibold aria-pressed:text-brand"
-            >
-              {sameHere && <CheckMark className="h-3.5 w-3.5 stroke-[3]" />}
-              Same here
-              <span aria-hidden="true">({sameHereCount})</span>
-              <span className="sr-only">
-                , {sameHereCount} {sameHereCount === 1 ? "person" : "people"}
-              </span>
-            </button>
+            <h2 data-focus-heading className="text-2xl leading-8 font-semibold">
+              {step.title}
+            </h2>
+            <p className="text-base leading-[22px]">{step.intro}</p>
           </div>
 
-          <div className="mt-8 flex flex-wrap justify-between gap-4">
-            <a href={previousHref} className={outlineButton}>
-              {stepNumber > 1 ? "Previous" : "Back to overview"}
-            </a>
+          <div className="flex flex-col gap-3">
+            {step.panels.map((panel, index) => (
+              <Panel key={index} panel={panel} />
+            ))}
+          </div>
+
+          {/* Your task */}
+          <section
+            aria-labelledby="task-heading"
+            className="flex flex-col gap-3 rounded-2xl bg-brand-soft p-6 text-base leading-[18px]"
+          >
+            <h3 id="task-heading" className="font-bold text-brand uppercase">
+              Your task
+            </h3>
+            <div className="flex flex-col gap-2">
+              <p>{step.task}</p>
+              {step.remember && (
+                <p>
+                  <strong className="font-semibold text-brand-deep">
+                    Remember:
+                  </strong>{" "}
+                  {step.remember}
+                </p>
+              )}
+            </div>
+          </section>
+
+          <div className="flex flex-wrap justify-between gap-4">
+            {previousHref ? (
+              <a href={previousHref} className={outlineButton}>
+                Previous
+              </a>
+            ) : (
+              <span />
+            )}
             <a href={nextHref} className={primaryButton}>
-              {stepNumber < total ? "Next" : "Finish tutorial"}
+              {stepNumber < total ? "Next" : "Finish Tutorial"}
             </a>
           </div>
         </div>

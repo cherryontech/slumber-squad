@@ -1,15 +1,16 @@
-// Site header: logo + app name on the left, nav links on the right.
-// The logo is a placeholder square until the squad picks real branding.
-// `page` lets us mark the current nav link with aria-current="page",
-// so screen readers announce "Work areas, current page".
+import Logo from "./Logo.jsx";
+
+// Site header (Figma: site-header): the GroundWork logo on the left, linking
+// home, and an "Explore Work Areas" button on the right.
+// `page` marks the button with aria-current="page" while you're on the
+// All work areas page, so screen readers say "Explore Work Areas, current
+// page".
 //
 // "Skip to main content" is the first Tab stop on every page, so keyboard
 // and screen reader users can jump past the header. It stays hidden until
-// it's focused. Its href points at the real <main id="main-content"> in
-// App.jsx (so checkers see a valid target), but because the site uses
-// #hash routing, following that href would change the page. The click
-// handler moves focus to <main> instead, and the next Tab goes to the
-// first link or control inside the page.
+// it's focused. It points at <main id="main-content"> in App.jsx; the click
+// handler moves focus there (and keeps "#main-content" out of the address
+// bar), so the next Tab goes to the first link or control on the page.
 function skipToMain(event) {
   event.preventDefault();
   document.getElementById("main-content")?.focus();
@@ -17,42 +18,31 @@ function skipToMain(event) {
 
 function Header({ page }) {
   return (
-    <header className="border-b border-line bg-white">
+    <header className="bg-white">
       <a
         href="#main-content"
         onClick={skipToMain}
-        className="sr-only rounded-full bg-brand px-4 py-2 font-semibold text-white focus:not-sr-only focus:absolute focus:px-4 focus:py-2 focus:top-3 focus:left-3 focus:z-50 focus:outline-2 focus:outline-offset-2 focus:outline-brand"
+        className="sr-only rounded-full bg-brand px-4 py-2 font-semibold text-white focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:outline-2 focus:outline-offset-2 focus:outline-brand"
       >
         Skip to main content
       </a>
-      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 px-6 py-5 sm:px-10 lg:px-[5%]">
-        {/* href="#" (not "/") navigates inside the app like every other link,
-            instead of reloading the page and resetting focus */}
-        <a href="#" className="flex items-center gap-2 text-sm font-semibold">
-          <span
-            aria-hidden="true"
-            className="h-6 w-6 rounded-sm bg-ink-muted"
-          />
-          Name
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 px-6 py-5 sm:px-10 lg:px-20">
+        <a
+          href="/"
+          className="rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand"
+        >
+          <Logo />
+          <span className="sr-only">, home</span>
         </a>
 
         <nav aria-label="Main">
-          <ul className="flex gap-6 text-sm font-medium">
-            <li>
-              <a
-                href="#work-areas"
-                aria-current={page === "work-areas" ? "page" : undefined}
-                className="hover:text-brand aria-[current=page]:text-brand aria-[current=page]:underline"
-              >
-                Work areas
-              </a>
-            </li>
-            <li>
-              <a href="#about" className="hover:text-brand">
-                About
-              </a>
-            </li>
-          </ul>
+          <a
+            href="/work-areas"
+            aria-current={page === "work-areas" ? "page" : undefined}
+            className="inline-block rounded-full border border-brand px-5 py-2 text-base leading-[22px] font-semibold text-brand hover:bg-brand-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand aria-[current=page]:bg-brand-soft"
+          >
+            Explore Work Areas
+          </a>
         </nav>
       </div>
     </header>

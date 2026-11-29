@@ -5,7 +5,7 @@ function CountPill({ count, id }) {
   return (
     <span
       id={id}
-      className="inline-block rounded-full border border-ink px-3 py-0.5 text-xs"
+      className="inline-flex h-[26px] items-center rounded-full border border-ink bg-white px-3 text-base leading-[18px] text-ink"
     >
       {count}
       <span className="sr-only"> {count === 1 ? "task" : "tasks"}</span>

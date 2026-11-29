@@ -36,7 +36,7 @@ function StageFilter({
               onChange={() => {}}
               className="peer absolute inset-0 m-0 cursor-pointer appearance-none rounded-full opacity-0"
             />
-            <span className="inline-block rounded-full border border-ink bg-white px-4 py-2 text-sm transition-colors hover:bg-brand-soft peer-checked:border-brand-soft peer-checked:bg-brand-soft peer-checked:text-brand peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand">
+            <span className="inline-flex h-9 items-center rounded-full border border-ink bg-white px-4 text-[17px] leading-[19px] text-ink transition-colors hover:bg-brand-soft peer-checked:border-brand-soft peer-checked:bg-brand-soft peer-checked:text-brand peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand">
               {stage}
             </span>
           </label>

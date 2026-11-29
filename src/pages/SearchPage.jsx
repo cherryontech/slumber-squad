@@ -35,8 +35,12 @@ const SUGGESTIONS = [
 
 const ALL = "All";
 
+// "UX/UI · Research". Coming-soon areas have no real stages yet, so
+// just the area name (the card already says "Coming soon").
 function cardLabel(task) {
-  return `${task.area.name} · ${task.stage}`;
+  return task.area.available
+    ? `${task.area.name} · ${task.stage}`
+    : task.area.name;
 }
 
 function ResultsGrid({ tasks, headingLevel = 3, className = "mt-4" }) {
@@ -62,24 +66,27 @@ function NoResults({ query }) {
 
   return (
     <>
-      <h1 className="mt-8 text-3xl break-words sm:text-4xl">
+      <h1 className="mt-8 text-3xl break-words sm:text-[40px] sm:leading-[50px]">
         No exact matches for “{query}”
       </h1>
-      <p className="mt-2 text-ink-muted">
+      <p className="mt-2 text-base leading-[22px] text-ink-muted">
         Showing the closest tasks we have instead
       </p>
 
       <section
         aria-labelledby="no-match-heading"
-        className="mt-8 max-w-3xl rounded-3xl bg-brand-soft p-6 sm:p-8"
+        className="mt-8 max-w-3xl rounded-2xl bg-brand-soft p-6 sm:p-8"
       >
-        <h2 id="no-match-heading" className="text-2xl font-semibold">
+        <h2 id="no-match-heading" className="text-2xl leading-8 font-semibold">
           We couldn't find a match. What were you trying to do?
         </h2>
-        <p className="mt-2 break-words">
+        <p className="mt-2 text-base leading-[22px] break-words">
           We don't have a task for “{query}” yet.
         </p>
-        <h3 id="try-heading" className="mt-6 text-sm font-semibold">
+        <h3
+          id="try-heading"
+          className="mt-6 text-base leading-[18px] font-semibold"
+        >
           You can try these
         </h3>
         <ul aria-labelledby="try-heading" className="mt-3 flex flex-wrap gap-2">
@@ -87,7 +94,7 @@ function NoResults({ query }) {
             <li key={suggestion}>
               <a
                 href={searchHref(suggestion)}
-                className="inline-block rounded-full border border-brand bg-white px-3 py-1 text-sm font-semibold text-brand hover:bg-brand-line focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+                className="inline-flex h-9 items-center rounded-full border border-brand bg-white px-4 text-base font-semibold text-brand hover:bg-brand-line focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
               >
                 <span className="sr-only">Search for: </span>
                 {suggestion}
@@ -97,14 +104,14 @@ function NoResults({ query }) {
         </ul>
         <a
           href="/work-areas"
-          className="mt-6 inline-block rounded-full border-2 border-brand bg-white px-4 py-1.5 font-semibold text-brand hover:bg-brand-line focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+          className="mt-6 inline-block rounded-full border border-brand bg-white px-[21px] py-2 text-base leading-[22px] font-semibold text-brand hover:bg-brand-line focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
         >
           Browse all work areas instead
         </a>
       </section>
 
       <section aria-labelledby="closest-heading" className="mt-12">
-        <h2 id="closest-heading" className="text-2xl font-semibold sm:text-3xl">
+        <h2 id="closest-heading" className="text-[28px] leading-[35px]">
           Closest matches
         </h2>
         <ResultsGrid tasks={closest} />
@@ -168,11 +175,11 @@ function Results({ query, results, matchedWords }) {
 
   return (
     <>
-      <h1 className="mt-8 text-3xl break-words sm:text-4xl">
+      <h1 className="mt-8 text-3xl break-words sm:text-[40px] sm:leading-[50px]">
         {results.length} {results.length === 1 ? "result" : "results"} for “
         {query}”
       </h1>
-      <p className="mt-2 text-ink-muted">
+      <p className="mt-2 text-base leading-[22px] text-ink-muted">
         Across {areaNames.length}{" "}
         {areaNames.length === 1 ? "work area" : "work areas"}
         {matchedWords.length > 0 && (
@@ -200,10 +207,13 @@ function Results({ query, results, matchedWords }) {
 
         <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
           {/* aria-live announces the new count when a filter changes */}
-          <p aria-live="polite" className="text-sm font-semibold">
+          <p
+            aria-live="polite"
+            className="text-base leading-[18px] font-semibold"
+          >
             {count} {count === 1 ? "task" : "tasks"}
           </p>
-          <div className="flex flex-wrap gap-3">
+          <div className="flex flex-wrap gap-4">
             {toolOptions.length > 2 && (
               <SelectPill
                 label="Tool"
@@ -222,14 +232,14 @@ function Results({ query, results, matchedWords }) {
         </div>
 
         {count === 0 && (
-          <p className="mt-6 rounded-2xl border border-dashed border-brand-line bg-white p-6 text-ink-muted">
+          <p className="mt-6 rounded-xl border border-dashed border-card-line bg-white p-6 text-ink-muted">
             No results with these filters. Try another work area or tool.
           </p>
         )}
 
         {showBest ? (
           <>
-            <h3 className="mt-6 text-sm font-semibold text-brand">
+            <h3 className="mt-6 text-base leading-[18px] font-semibold text-brand">
               Best result
             </h3>
             <ul className="mt-2 grid">
@@ -242,7 +252,9 @@ function Results({ query, results, matchedWords }) {
                 />
               </li>
             </ul>
-            <h3 className="mt-8 text-sm font-semibold">More results</h3>
+            <h3 className="mt-8 text-base leading-[18px] font-semibold">
+              More results
+            </h3>
             <ResultsGrid tasks={rest} headingLevel={4} className="mt-2" />
           </>
         ) : (
@@ -257,7 +269,7 @@ function SearchPage({ query }) {
   const { results, matchedWords } = useMemo(() => searchTasks(query), [query]);
 
   return (
-    <div className="flex-1 px-6 py-10 sm:px-10 lg:px-[5%]">
+    <div className="flex-1 px-6 py-10 sm:px-10 lg:px-20">
       <Breadcrumb
         items={[
           { label: "Home", href: "/" },
@@ -274,8 +286,10 @@ function SearchPage({ query }) {
 
       {!query ? (
         <>
-          <h1 className="mt-8 text-3xl sm:text-4xl">Search tasks</h1>
-          <p className="mt-2 text-ink-muted">
+          <h1 className="mt-8 text-3xl sm:text-[40px] sm:leading-[50px]">
+            Search tasks
+          </h1>
+          <p className="mt-2 text-base leading-[22px] text-ink-muted">
             Describe what you're working on, like “summarize interview notes”.
           </p>
         </>

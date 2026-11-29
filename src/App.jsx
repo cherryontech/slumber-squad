@@ -8,7 +8,6 @@ import WorkAreaPage from "./pages/WorkAreaPage.jsx";
 import TutorialPage from "./pages/TutorialPage.jsx";
 import TutorialStepPage from "./pages/TutorialStepPage.jsx";
 import TutorialFinishedPage from "./pages/TutorialFinishedPage.jsx";
-import ComingSoonPage from "./pages/ComingSoonPage.jsx";
 import SearchPage from "./pages/SearchPage.jsx";
 import AboutPage from "./pages/AboutPage.jsx";
 import { getTask, getWorkArea } from "./data/workAreas.js";
@@ -60,11 +59,10 @@ function getRoute() {
     const area = getWorkArea(areaSlug);
     if (!area?.available) return { page: "work-areas" };
     const task = getTask(area, taskSlug);
-    // Unknown task falls back to its work area
-    if (!task) return { page: "work-area", area };
-
-    const tutorial = getTutorial(area.slug, task.slug);
-    if (!tutorial) return { page: "coming-soon", area, task };
+    const tutorial = task && getTutorial(area.slug, task.slug);
+    // Unknown task, or one without a tutorial yet ("coming soon"), falls
+    // back to its work area, where it's listed under "Coming soon"
+    if (!tutorial) return { page: "work-area", area };
 
     const stepNumber = Number(step);
     if (stepNumber >= 1 && stepNumber <= tutorial.steps.length) {
@@ -95,8 +93,6 @@ function getTitle(route) {
     }
     case "tutorial-done":
       return `Tutorial finished · ${route.task.title} · ${site}`;
-    case "coming-soon":
-      return `${route.task.title} (coming soon) · ${site}`;
     case "search":
       return route.query
         ? `Search results for “${route.query}” · ${site}`
@@ -122,8 +118,6 @@ function Page({ route }) {
       return <TutorialStepPage {...route} />;
     case "tutorial-done":
       return <TutorialFinishedPage {...route} />;
-    case "coming-soon":
-      return <ComingSoonPage {...route} />;
     case "search":
       return <SearchPage query={route.query} />;
     case "about":

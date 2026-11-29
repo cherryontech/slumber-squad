@@ -22,7 +22,6 @@ import { useStoredState } from "../lib/storage.js";
 
 const SORT_OPTIONS = [
   { value: "best", label: "Best match" },
-  { value: "newest", label: "Newest" },
   { value: "shortest", label: "Shortest" },
 ];
 
@@ -156,11 +155,6 @@ function Results({ query, results, matchedWords }) {
         (!area || task.area.name === area) &&
         (tool === "all" || task.tools?.includes(tool))
     );
-    if (sort === "newest") {
-      return [...filtered].sort((a, b) =>
-        (b.updated ?? "").localeCompare(a.updated ?? "")
-      );
-    }
     if (sort === "shortest") {
       return [...filtered].sort(
         (a, b) => (a.minutes ?? Infinity) - (b.minutes ?? Infinity)

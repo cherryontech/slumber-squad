@@ -1,4 +1,5 @@
-// One task card: optional label chip, title, AI tools, "Tutorial · 15 min · 2d".
+// One task card: optional label chip, title, AI tools, "Tutorial · 15 min".
+// (If a task has a real `updated` date, "· 2d" is added; see workAreas.js.)
 // Used on work area pages, search results, and "more tutorials" lists.
 //
 // Tools: the card shows the first two tools plus "+1", like the mockup.

@@ -10,7 +10,13 @@ import TutorialStepPage from "./pages/TutorialStepPage.jsx";
 import TutorialFinishedPage from "./pages/TutorialFinishedPage.jsx";
 import SearchPage from "./pages/SearchPage.jsx";
 import AboutPage from "./pages/AboutPage.jsx";
-import { getTask, getWorkArea } from "./data/workAreas.js";
+import NotFoundPage from "./pages/NotFoundPage.jsx";
+import {
+  BASICS_AREA,
+  BASICS_TASK,
+  getTask,
+  getWorkArea,
+} from "./data/workAreas.js";
 import { getTutorial } from "./data/tutorials.js";
 import { handleLinkClick, startHistory } from "./lib/history.js";
 
@@ -18,17 +24,29 @@ import { handleLinkClick, startHistory } from "./lib/history.js";
 //   /                                    homepage
 //   /work-areas                          All work areas
 //   /work-areas/ux-ui                    one work area's page
-//   /work-areas/ux-ui/<task>             a task: its tutorial overview, or
-//                                        "coming soon" if it has no tutorial
+//   /work-areas/ux-ui/<task>             a task's tutorial overview (a task
+//                                        with no tutorial yet: its work area)
 //   /work-areas/ux-ui/<task>/step-2      one tutorial step
 //   /work-areas/ux-ui/<task>/done        "Tutorial finished"
+//   /basics, /basics/step-2, /basics/done  the AI basics tutorial
 //   /search?q=user%20interviews          search results
 //   /about                               About page
 //   /questions                           questions page
-//   anything else                        homepage
+//   anything else                        "Page not found"
 // If the squad adds React Router later, this is the only place to change.
 const TASK_ROUTE =
   /^\/work-areas\/([\w-]+)\/([\w-]+)(?:\/(?:step-(\d+)|(done)))?$/;
+
+// The overview, one step, or "finished" for a task that has a tutorial
+function tutorialRoute(area, task, step, done) {
+  const tutorial = getTutorial(area.slug, task.slug);
+  const stepNumber = Number(step);
+  if (stepNumber >= 1 && stepNumber <= tutorial.steps.length) {
+    return { page: "tutorial-step", area, task, tutorial, stepNumber };
+  }
+  if (done) return { page: "tutorial-done", area, task, tutorial };
+  return { page: "tutorial", area, task, tutorial };
+}
 
 function getRoute() {
   // "/work-areas/" and "/work-areas" are the same page
@@ -43,12 +61,22 @@ function getRoute() {
     return { page: "search", query: (params.get("q") ?? "").trim() };
   }
 
+  const basicsMatch = path.match(/^\/basics(?:\/(?:step-(\d+)|(done)))?$/);
+  if (basicsMatch) {
+    return tutorialRoute(
+      BASICS_AREA,
+      BASICS_TASK,
+      basicsMatch[1],
+      basicsMatch[2]
+    );
+  }
+
   const areaMatch = path.match(/^\/work-areas\/([\w-]+)$/);
   if (areaMatch) {
     const area = getWorkArea(areaMatch[1]);
-    // Unknown slug (typo, old link) or a "coming soon" area without its
-    // own page yet falls back to the full list
-    return area?.available
+    if (!area) return { page: "not-found" }; // typo or very old link
+    // A "coming soon" area has no page yet: show the full list
+    return area.available
       ? { page: "work-area", area }
       : { page: "work-areas" };
   }
@@ -57,22 +85,18 @@ function getRoute() {
   if (taskMatch) {
     const [, areaSlug, taskSlug, step, done] = taskMatch;
     const area = getWorkArea(areaSlug);
-    if (!area?.available) return { page: "work-areas" };
+    if (!area) return { page: "not-found" };
+    if (!area.available) return { page: "work-areas" };
     const task = getTask(area, taskSlug);
-    const tutorial = task && getTutorial(area.slug, task.slug);
-    // Unknown task, or one without a tutorial yet ("coming soon"), falls
-    // back to its work area, where it's listed under "Coming soon"
-    if (!tutorial) return { page: "work-area", area };
-
-    const stepNumber = Number(step);
-    if (stepNumber >= 1 && stepNumber <= tutorial.steps.length) {
-      return { page: "tutorial-step", area, task, tutorial, stepNumber };
-    }
-    if (done) return { page: "tutorial-done", area, task, tutorial };
-    return { page: "tutorial", area, task, tutorial };
+    if (!task) return { page: "not-found" };
+    // A task without a tutorial yet goes to its work area, where it's
+    // listed under "Coming soon"
+    if (!task.hasTutorial) return { page: "work-area", area };
+    return tutorialRoute(area, task, step, done);
   }
 
-  return { page: "home" };
+  if (path === "/") return { page: "home" };
+  return { page: "not-found" };
 }
 
 // Each page's browser tab title, so tabs and history are easy to tell apart
@@ -101,6 +125,8 @@ function getTitle(route) {
       return `About · ${site}`;
     case "questions":
       return `Tell us a bit about you · ${site}`;
+    case "not-found":
+      return `Page not found · ${site}`;
     default:
       return site;
   }
@@ -124,6 +150,8 @@ function Page({ route }) {
       return <AboutPage />;
     case "questions":
       return <QuestionsPage />;
+    case "not-found":
+      return <NotFoundPage />;
     default:
       return <HomePage />;
   }

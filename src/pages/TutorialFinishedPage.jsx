@@ -1,10 +1,14 @@
 import { useEffect } from "react";
+import FeedbackForm from "../components/FeedbackForm.jsx";
 import TaskCard from "../components/TaskCard.jsx";
+import { areaHref } from "../data/workAreas.js";
 import { saveProgress } from "../lib/storage.js";
 
 // "Tutorial finished" page, e.g. #work-areas/ux-ui/prepare-interview-questions/done
-// Shows two ways forward, then 3 more tutorials from the same work area
-// (same stage first), each with its stage and time chips like the mockup.
+// Shows two ways forward, a "Was this tutorial helpful?" form, then 3 more
+// tasks from the same work area (same stage first), each with its stage and
+// time chips like the mockup. If none of those have tutorials yet, the
+// heading says "coming soon" instead of promising more tutorials.
 
 const RELATED_COUNT = 3;
 
@@ -17,6 +21,8 @@ function relatedTasks(area, task) {
 
 function TutorialFinishedPage({ area, task }) {
   const key = `${area.slug}/${task.slug}`;
+  const related = relatedTasks(area, task);
+  const anyReady = related.some((t) => t.href);
 
   useEffect(() => {
     saveProgress(key, { done: true });
@@ -45,7 +51,7 @@ function TutorialFinishedPage({ area, task }) {
           Done! That's one more tool in your toolkit.
         </p>
         <a
-          href={`/work-areas/${area.slug}`}
+          href={areaHref(area)}
           className="mt-6 rounded-full bg-brand px-6 py-2 text-base leading-[22px] font-semibold text-white hover:bg-brand-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
         >
           Explore more tasks
@@ -69,21 +75,29 @@ function TutorialFinishedPage({ area, task }) {
         </a>
       </div>
 
-      <section aria-labelledby="more-heading" className="mt-16">
-        <h2 id="more-heading" className="text-[28px] leading-[35px]">
-          You can also take a look at...
-        </h2>
-        <p className="mt-2 text-base leading-[22px]">
-          We have more tutorials to check out.
-        </p>
-        <ul className="mt-6 grid auto-rows-fr gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {relatedTasks(area, task).map((related) => (
-            <li key={related.slug} className="grid">
-              <TaskCard {...related} label={related.stage} minutesChip />
-            </li>
-          ))}
-        </ul>
-      </section>
+      <div className="mx-auto mt-12 max-w-xl">
+        <FeedbackForm tutorialName={`${area.name}: ${task.title}`} />
+      </div>
+
+      {related.length > 0 && (
+        <section aria-labelledby="more-heading" className="mt-16">
+          <h2 id="more-heading" className="text-[28px] leading-[35px]">
+            {anyReady ? "You can also take a look at..." : "Coming soon"}
+          </h2>
+          <p className="mt-2 text-base leading-[22px]">
+            {anyReady
+              ? "We have more tutorials to check out."
+              : `We’re working on more ${area.name} tutorials. Here’s what’s next.`}
+          </p>
+          <ul className="mt-6 grid auto-rows-fr gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {related.map((item) => (
+              <li key={item.slug} className="grid">
+                <TaskCard {...item} label={item.stage} minutesChip />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </div>
   );
 }

@@ -6,8 +6,34 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="Find practical AI guides, tutorials, and hands-on practice for your work, from UX/UI and data analysis to development and project management."
+      content="Free step-by-step tutorials that help you use AI for real tasks at work. No account needed."
     />
+    <meta name="theme-color" content="#6e11b0" />
+    <!-- Link preview (Slack, LinkedIn, iMessage, Discord...). The image is
+         public/og-image.jpg (1200x630). These need full URLs, so if the site
+         moves to a new domain, update them here. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="GroundWork" />
+    <meta
+      property="og:title"
+      content="GroundWork: learn to work with AI, one tutorial at a time"
+    />
+    <meta
+      property="og:description"
+      content="Free step-by-step tutorials that help you use AI for real tasks at work. No account needed."
+    />
+    <meta property="og:url" content="https://slumber-squad.netlify.app/" />
+    <meta
+      property="og:image"
+      content="https://slumber-squad.netlify.app/og-image.jpg"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="GroundWork: Learn how you can work with AI, one tutorial at a time. Three women looking at a laptop together."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
     <!-- Fonts load here (not via @import in CSS) so Vite can't silently drop them -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -19,6 +45,20 @@
   </head>
   <body>
     <div id="root"></div>
+    <!-- Netlify Forms: a hidden copy of the "Was this tutorial helpful?"
+         form (src/components/FeedbackForm.jsx), so Netlify registers its
+         fields when it builds the site. Keep the field names in sync. -->
+    <form
+      name="tutorial-feedback"
+      data-netlify="true"
+      netlify-honeypot="bot-field"
+      hidden
+    >
+      <input type="text" name="tutorial" />
+      <input type="text" name="helpful" />
+      <textarea name="comment"></textarea>
+      <input type="text" name="bot-field" />
+    </form>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

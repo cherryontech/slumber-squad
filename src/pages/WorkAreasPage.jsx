@@ -5,7 +5,9 @@ import { WORK_AREAS } from "../data/workAreas.js";
 
 // All work areas (/work-areas), Figma: Final-work-areas.
 // Two groups: "Available now" (white cards, the area name links to its
-// page) and "Coming soon" (gray cards, no page yet).
+// page) and "Coming soon" (gray cards, no page yet). An area moves to
+// "Available now" by itself once it has a tutorial (see workAreas.js).
+// The pill shows finished tutorials ("1 tutorial"), not every task.
 //
 // Inside a card, a task is a link only when it has a tutorial; the others
 // are plain text, with "coming soon" added for screen readers.
@@ -67,13 +69,15 @@ function AreaCard({ area }) {
               {area.name}
             </a>
           ) : (
-            <>
-              {area.name}
-              <span className="sr-only">, coming soon</span>
-            </>
+            // The "Coming soon" pill right after says the rest
+            area.name
           )}
         </h3>
-        <CountPill id={countId} count={area.tasks.length} />
+        <CountPill
+          id={countId}
+          count={area.tutorialCount}
+          comingSoon={!available}
+        />
       </div>
 
       <ul aria-label={`${area.name} tasks`} className="pb-2">

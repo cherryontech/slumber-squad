@@ -48,7 +48,7 @@ import { TUTORIALS } from "./tutorials.js";
 // Within a stage, list tasks most popular first: "Sort: Most popular"
 // and the All work areas preview (first 3 tasks) use this order.
 //
-// TODO (content team): intros for every area except UX/UI.
+// TODO (content team): intros for Data Analysis and the coming soon areas.
 //
 // The tasks below are the 18 from the Final MVP designs (Nov 2026),
 // written exactly as they appear there.
@@ -107,13 +107,20 @@ const AREAS = [
     slug: "development",
     name: "Development",
     description: "Write, debug and document code.",
-    intro: "",
+    intro:
+      "Use AI to understand, test and document your code. Find practical guides, real examples, and hands-on practice for common development tasks.",
     featured: true,
-    // TODO (team): which stage each task belongs to is a best guess
     stages: [
       {
         name: "Understand",
-        tasks: [{ title: "Explain what this code does" }],
+        tasks: [
+          {
+            title: "Explain what this code does",
+            tools: ["Claude", "ChatGPT", "Copilot"],
+            format: "Tutorial",
+            minutes: 10,
+          },
+        ],
       },
       { name: "Build", tasks: [] },
       { name: "Debug", tasks: [] },
@@ -121,8 +128,18 @@ const AREAS = [
       {
         name: "Test & Document",
         tasks: [
-          { title: "Write unit tests" },
-          { title: "Draft a pull request description" },
+          {
+            title: "Write unit tests",
+            tools: ["Claude", "ChatGPT", "Copilot"],
+            format: "Tutorial",
+            minutes: 15,
+          },
+          {
+            title: "Draft a pull request description",
+            tools: ["Claude", "ChatGPT", "Copilot"],
+            format: "Tutorial",
+            minutes: 10,
+          },
         ],
       },
     ],

@@ -1,6 +1,8 @@
 import { useEffect } from "react";
 import Breadcrumb from "../components/Breadcrumb.jsx";
+import { areaTrail } from "../data/workAreas.js";
 import CopyButton from "../components/CopyButton.jsx";
+import PromptText from "../components/PromptText.jsx";
 import SpokenText from "../components/SpokenText.jsx";
 import { getProgress, resetProgress, saveProgress } from "../lib/storage.js";
 
@@ -93,7 +95,9 @@ function Panel({ panel }) {
             <CopyButton text={panel.text} />
           </div>
         </div>
-        <p className="text-base leading-[22px]">{panel.text}</p>
+        <p className="text-base leading-[22px]">
+          <PromptText text={panel.text} />
+        </p>
       </div>
     );
   }
@@ -133,8 +137,7 @@ function TutorialStepPage({ area, task, tutorial, stepNumber }) {
         <Breadcrumb
           items={[
             { label: "Home", href: "/" },
-            { label: "All work areas", href: "/work-areas" },
-            { label: area.name, href: `/work-areas/${area.slug}` },
+            ...areaTrail(area),
             { label: task.title, href: task.href },
             { label: `Step ${stepNumber}`, current: true },
           ]}

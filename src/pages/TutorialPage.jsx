@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import Breadcrumb from "../components/Breadcrumb.jsx";
+import { areaTrail } from "../data/workAreas.js";
 import CopyButton from "../components/CopyButton.jsx";
+import PromptText from "../components/PromptText.jsx";
 import SpokenText from "../components/SpokenText.jsx";
 import ToolLogo from "../components/ToolLogo.jsx";
 import { getProgress } from "../lib/storage.js";
@@ -129,8 +131,7 @@ function TutorialPage({ area, task, tutorial }) {
         <Breadcrumb
           items={[
             { label: "Home", href: "/" },
-            { label: "All work areas", href: "/work-areas" },
-            { label: area.name, href: `/work-areas/${area.slug}` },
+            ...areaTrail(area),
             { label: task.title, current: true },
           ]}
         />
@@ -280,8 +281,14 @@ function TutorialPage({ area, task, tutorial }) {
           </Section>
 
           <Section number={4} {...SECTIONS[3]}>
+            <p>
+              Copy this prompt, then replace the highlighted parts in [brackets]
+              with your own details.
+            </p>
             <div className="relative rounded-2xl border border-card-line bg-brand-faint py-6 pr-16 pl-6">
-              <p>{tutorial.prompt}</p>
+              <p>
+                <PromptText text={tutorial.prompt} />
+              </p>
               <div className="absolute top-4 right-4">
                 <CopyButton text={tutorial.prompt} />
               </div>

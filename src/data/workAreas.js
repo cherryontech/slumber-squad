@@ -12,8 +12,12 @@ import { TUTORIALS } from "./tutorials.js";
 //   name         display name
 //   description  short line for the homepage card
 //   intro        longer paragraph at the top of the area's own page
-//   available    true = "Available now" (has its own page); false =
-//                "Coming soon" on All work areas, grayed out, no page yet
+//   available    set AUTOMATICALLY (see the bottom of this file): an area
+//                is "Available now" (has its own page) as soon as at least
+//                one of its tasks has a tutorial in data/tutorials.js.
+//                Until then it's "Coming soon": grayed out, no page yet.
+//                So adding the first Development tutorial is all it takes
+//                to open up the Development area.
 //   featured     true = shows in the homepage work area cards
 //   stages       the filter pills on the area's page, in order, each with
 //                its own list of tasks
@@ -50,14 +54,13 @@ import { TUTORIALS } from "./tutorials.js";
 // written exactly as they appear there.
 
 const AREAS = [
-  // ---- Available now ----
+  // Areas with real stages (they open up once they have a tutorial)
   {
     slug: "ux-ui",
     name: "UX/UI",
     description: "Research, design and test products.",
     intro:
       "Use AI to support your research, design and testing work. Find practical guides, real examples, and hands-on practice for common UX/UI tasks.",
-    available: true,
     featured: true,
     stages: [
       {
@@ -84,7 +87,6 @@ const AREAS = [
     name: "Data Analysis",
     description: "Clean, analyze and visualize data.",
     intro: "",
-    available: true,
     featured: true,
     // TODO (team): which stage each task belongs to is a best guess
     stages: [
@@ -106,7 +108,6 @@ const AREAS = [
     name: "Development",
     description: "Write, debug and document code.",
     intro: "",
-    available: true,
     featured: true,
     // TODO (team): which stage each task belongs to is a best guess
     stages: [
@@ -127,15 +128,12 @@ const AREAS = [
     ],
   },
 
-  // ---- Coming soon ----
-  // These areas show on All work areas (grayed out) but don't have their
-  // own pages yet, so their tasks sit in one list instead of stages.
+  // Areas without stages yet: their tasks sit in one list for now
   {
     slug: "product-management",
     name: "Product Management",
     description: "",
     intro: "",
-    available: false,
     featured: false,
     stages: [
       {
@@ -153,7 +151,6 @@ const AREAS = [
     name: "QA/Testing",
     description: "",
     intro: "",
-    available: false,
     featured: false,
     stages: [
       {
@@ -171,7 +168,6 @@ const AREAS = [
     name: "Marketing",
     description: "",
     intro: "",
-    available: false,
     featured: false,
     stages: [
       {
@@ -221,10 +217,8 @@ function placeholderDetails(index) {
 //   stages: [{ name, tasks }]  ->  stages: ["Research", ...]
 //                                  tasks:  [{ title, stage: "Research",
 //                                             slug, href, ... }, ...]
-export const WORK_AREAS = AREAS.map((area) => ({
-  ...area,
-  stages: area.stages.map((stage) => stage.name),
-  tasks: area.stages
+export const WORK_AREAS = AREAS.map((area) => {
+  const tasks = area.stages
     .flatMap((stage) =>
       stage.tasks.map((task) => ({ ...task, stage: stage.name }))
     )
@@ -238,8 +232,16 @@ export const WORK_AREAS = AREAS.map((area) => ({
         hasTutorial,
         href: hasTutorial ? `/work-areas/${area.slug}/${slug}` : undefined,
       };
-    }),
-}));
+    });
+  const tutorialCount = tasks.filter((task) => task.hasTutorial).length;
+  return {
+    ...area,
+    stages: area.stages.map((stage) => stage.name),
+    tasks,
+    tutorialCount,
+    available: tutorialCount > 0,
+  };
+});
 
 export function getWorkArea(slug) {
   return WORK_AREAS.find((area) => area.slug === slug);
@@ -249,13 +251,53 @@ export function getTask(area, taskSlug) {
   return area?.tasks.find((task) => task.slug === taskSlug);
 }
 
+// "AI basics": the intro tutorial behind "Start with the basics" on the
+// homepage. It isn't a work area, so it doesn't appear on the homepage
+// cards or All work areas (unlisted), and it lives at its own short
+// address, /basics, instead of /work-areas/<area>/<task>. It still shows
+// up in search. Its content is in data/tutorials.js under "basics/intro".
+export const BASICS_AREA = {
+  slug: "basics",
+  name: "AI basics",
+  unlisted: true,
+  available: true,
+  stages: ["Getting started"],
+};
+export const BASICS_TASK = {
+  title: "Get started with AI at work",
+  slug: "intro",
+  stage: "Getting started",
+  tools: ["Claude", "ChatGPT", "Copilot"],
+  format: "Tutorial",
+  minutes: 10,
+  hasTutorial: true,
+  href: "/basics",
+};
+BASICS_AREA.tasks = [BASICS_TASK];
+
+// Breadcrumb links between "Home" and a task: All work areas and the task's
+// work area, or nothing for the unlisted AI basics tutorial.
+export function areaTrail(area) {
+  if (area.unlisted) return [];
+  return [
+    { label: "All work areas", href: "/work-areas" },
+    { label: area.name, href: `/work-areas/${area.slug}` },
+  ];
+}
+
+// Where "Explore more tasks" goes after finishing a tutorial
+export function areaHref(area) {
+  return area.unlisted ? "/work-areas" : `/work-areas/${area.slug}`;
+}
+
 // Every task with its work area attached, for search and "related" lists
-export const ALL_TASKS = WORK_AREAS.flatMap((area) =>
+export const ALL_TASKS = [BASICS_AREA, ...WORK_AREAS].flatMap((area) =>
   area.tasks.map((task) => ({ ...task, area }))
 );
 
 // Suggested when a search finds nothing ("Closest matches")
 export const POPULAR_TASKS = [
+  { area: "AI basics", task: "Get started with AI at work" },
   { area: "UX/UI", task: "Prepare interview questions" },
   { area: "UX/UI", task: "Summarize interview notes" },
   { area: "Data Analysis", task: "Clean up a spreadsheet" },

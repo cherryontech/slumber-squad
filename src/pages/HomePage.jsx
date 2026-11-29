@@ -24,9 +24,8 @@ const HOW_IT_WORKS = [
   { title: "Use it", text: "Walk away with skills you can apply at work." },
 ];
 
-// TODO (team): "Start with the basics" points to the one finished tutorial
-// until the team decides where it should go.
-const BASICS_HREF = "/work-areas/ux-ui/prepare-interview-questions";
+// "Start with the basics" opens the AI basics intro tutorial
+const BASICS_HREF = "/basics";
 
 const primaryButton =
   "inline-block rounded-full bg-brand px-6 py-2 text-base leading-[22px] font-semibold text-white hover:bg-brand-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
@@ -110,7 +109,8 @@ function HomePage() {
               <WorkAreaCard
                 name={area.name}
                 description={area.description}
-                taskCount={area.tasks.length}
+                tutorialCount={area.tutorialCount}
+                available={area.available}
                 href={`/work-areas/${area.slug}`}
               />
             </li>

@@ -42,6 +42,23 @@
       rel="stylesheet"
     />
     <title>GroundWork</title>
+    <!-- Light or dark mode, picked BEFORE the page draws so there's no
+         white flash: the choice saved by the header toggle if there is one,
+         otherwise the device setting. Same storage key as src/lib/theme.js. -->
+    <script>
+      (function () {
+        var theme;
+        try {
+          theme = JSON.parse(localStorage.getItem("slumber-squad:theme"));
+        } catch (e) {}
+        if (theme !== "light" && theme !== "dark") {
+          theme = matchMedia("(prefers-color-scheme: dark)").matches
+            ? "dark"
+            : "light";
+        }
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

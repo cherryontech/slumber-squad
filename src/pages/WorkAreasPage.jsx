@@ -4,8 +4,8 @@ import SpokenText from "../components/SpokenText.jsx";
 import { WORK_AREAS } from "../data/workAreas.js";
 
 // All work areas (/work-areas), Figma: Final-work-areas.
-// Two groups: "Available now" (white cards, the area name links to its
-// page) and "Coming soon" (gray cards, no page yet). An area moves to
+// Two groups: "Available now" (white cards) and "Coming soon" (gray
+// cards). Every area name links to its page. An area moves to
 // "Available now" by itself once it has a tutorial (see workAreas.js).
 // The pill shows finished tutorials ("1 tutorial"), not every task.
 //
@@ -60,18 +60,15 @@ function AreaCard({ area }) {
           id={`${area.slug}-heading`}
           className="text-xl leading-7 font-semibold"
         >
-          {available ? (
-            <a
-              href={`/work-areas/${area.slug}`}
-              aria-describedby={countId}
-              className="rounded-sm underline-offset-4 hover:text-brand hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-            >
-              {area.name}
-            </a>
-          ) : (
-            // The "Coming soon" pill right after says the rest
-            area.name
-          )}
+          {/* Every area links to its page; "coming soon" ones show their
+              About copy and planned tasks there */}
+          <a
+            href={`/work-areas/${area.slug}`}
+            aria-describedby={countId}
+            className="rounded-sm underline-offset-4 hover:text-brand hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+          >
+            {area.name}
+          </a>
         </h3>
         <CountPill
           id={countId}

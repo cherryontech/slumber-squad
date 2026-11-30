@@ -13,9 +13,8 @@ import CountPill from "./CountPill.jsx";
 // and test products. 1 tutorial" instead of just "UX/UI". (QA feedback, Oct 10)
 //
 // An area with no finished tutorials yet (available = false) is a gray
-// card with no link and no arrow, and a "Coming soon" pill. It isn't in
-// the Tab order, since there's nowhere to go; screen readers still read
-// it when browsing ("Data Analysis, heading level 3 … Coming soon").
+// card with a "Coming soon" pill. It still links to the area's page, where
+// people can read about the field and see what's planned.
 function WorkAreaCard({
   name,
   description,
@@ -32,38 +31,30 @@ function WorkAreaCard({
   return (
     <article
       className={`relative flex h-full flex-col justify-between gap-2 rounded-xl border p-4 ${
-        available
-          ? "border-card-line bg-white transition-shadow hover:shadow-md has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-brand"
-          : "border-line bg-muted-surface"
-      }`}
+        available ? "border-card-line bg-white" : "border-line bg-muted-surface"
+      } transition-shadow hover:shadow-md has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-brand`}
     >
       <div className="flex flex-col gap-2">
         <div className="flex items-center justify-between gap-2">
           <Heading className="text-xl leading-7 font-semibold">
-            {available ? (
-              <a
-                href={href}
-                aria-describedby={
-                  description ? `${descriptionId} ${countId}` : countId
-                }
-                className="after:absolute after:inset-0 after:rounded-xl focus:outline-none"
-              >
-                {name}
-              </a>
-            ) : (
-              name
-            )}
+            <a
+              href={href}
+              aria-describedby={
+                description ? `${descriptionId} ${countId}` : countId
+              }
+              className="after:absolute after:inset-0 after:rounded-xl focus:outline-none"
+            >
+              {name}
+            </a>
           </Heading>
           {/* Decorative arrow: the link text already says where it goes */}
-          {available && (
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 24 24"
-              className="h-4 w-4 shrink-0 fill-none stroke-ink stroke-2"
-            >
-              <path d="M7 17 17 7M8 7h9v9" strokeLinecap="round" />
-            </svg>
-          )}
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            className="h-4 w-4 shrink-0 fill-none stroke-ink stroke-2"
+          >
+            <path d="M7 17 17 7M8 7h9v9" strokeLinecap="round" />
+          </svg>
         </div>
         {description && (
           <p id={descriptionId} className="text-base leading-[22px]">

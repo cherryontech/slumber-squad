@@ -11,12 +11,7 @@ import TutorialFinishedPage from "./pages/TutorialFinishedPage.jsx";
 import SearchPage from "./pages/SearchPage.jsx";
 import AboutPage from "./pages/AboutPage.jsx";
 import NotFoundPage from "./pages/NotFoundPage.jsx";
-import {
-  BASICS_AREA,
-  BASICS_TASK,
-  getTask,
-  getWorkArea,
-} from "./data/workAreas.js";
+import { getTask, getWorkArea } from "./data/workAreas.js";
 import { getTutorial } from "./data/tutorials.js";
 import { handleLinkClick, startHistory } from "./lib/history.js";
 
@@ -28,7 +23,6 @@ import { handleLinkClick, startHistory } from "./lib/history.js";
 //                                        with no tutorial yet: its work area)
 //   /work-areas/ux-ui/<task>/step-2      one tutorial step
 //   /work-areas/ux-ui/<task>/done        "Tutorial finished"
-//   /basics, /basics/step-2, /basics/done  the AI basics tutorial
 //   /search?q=user%20interviews          search results
 //   /about                               About page
 //   /questions                           questions page
@@ -61,24 +55,12 @@ function getRoute() {
     return { page: "search", query: (params.get("q") ?? "").trim() };
   }
 
-  const basicsMatch = path.match(/^\/basics(?:\/(?:step-(\d+)|(done)))?$/);
-  if (basicsMatch) {
-    return tutorialRoute(
-      BASICS_AREA,
-      BASICS_TASK,
-      basicsMatch[1],
-      basicsMatch[2]
-    );
-  }
-
   const areaMatch = path.match(/^\/work-areas\/([\w-]+)$/);
   if (areaMatch) {
     const area = getWorkArea(areaMatch[1]);
     if (!area) return { page: "not-found" }; // typo or very old link
-    // A "coming soon" area has no page yet: show the full list
-    return area.available
-      ? { page: "work-area", area }
-      : { page: "work-areas" };
+    // Every area has a page, "coming soon" ones too (About copy + plans)
+    return { page: "work-area", area };
   }
 
   const taskMatch = path.match(TASK_ROUTE);
@@ -86,7 +68,6 @@ function getRoute() {
     const [, areaSlug, taskSlug, step, done] = taskMatch;
     const area = getWorkArea(areaSlug);
     if (!area) return { page: "not-found" };
-    if (!area.available) return { page: "work-areas" };
     const task = getTask(area, taskSlug);
     if (!task) return { page: "not-found" };
     // A task without a tutorial yet goes to its work area, where it's

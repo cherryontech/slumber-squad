@@ -1,18 +1,16 @@
-import { useEffect, useState } from "react";
-import { readStored, writeStored } from "./storage.js";
+import { useState } from "react";
+import { writeStored } from "./storage.js";
 
 // Light / dark mode.
-// - The page starts in the right mode thanks to a small script in
-//   index.html (it runs before React, so there's no flash).
-// - Until someone uses the header toggle, the site follows the device
-//   setting, and switches live if that setting changes (e.g. a phone that
-//   goes dark at sunset).
-// - Once they pick with the toggle, that choice is saved in this browser
-//   (localStorage, key "slumber-squad:theme") and wins over the device.
+// - GroundWork starts in DARK mode for everyone (team decision, Nov 30).
+//   A small script in index.html sets it before React loads, so there's
+//   no flash of the wrong colors.
+// - The header toggle switches modes. The choice is saved in this browser
+//   (localStorage, key "slumber-squad:theme"), so someone who picks light
+//   mode gets light mode on their next visit too.
 // index.css has the dark colors, under :root[data-theme="dark"].
 
 const KEY = "theme";
-const systemQuery = window.matchMedia("(prefers-color-scheme: dark)");
 
 function applyTheme(theme) {
   document.documentElement.dataset.theme = theme;
@@ -20,20 +18,8 @@ function applyTheme(theme) {
 
 export function useTheme() {
   const [theme, setTheme] = useState(
-    () => document.documentElement.dataset.theme ?? "light"
+    () => document.documentElement.dataset.theme ?? "dark"
   );
-
-  // Follow the device setting while there's no saved choice
-  useEffect(() => {
-    function onSystemChange(event) {
-      if (readStored(KEY, null)) return;
-      const next = event.matches ? "dark" : "light";
-      applyTheme(next);
-      setTheme(next);
-    }
-    systemQuery.addEventListener("change", onSystemChange);
-    return () => systemQuery.removeEventListener("change", onSystemChange);
-  }, []);
 
   function toggleTheme() {
     const next = theme === "dark" ? "light" : "dark";

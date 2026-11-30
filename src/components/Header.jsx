@@ -28,7 +28,7 @@ function Header({ page }) {
       >
         Skip to main content
       </a>
-      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 px-6 py-5 sm:px-10 lg:px-20">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 sm:gap-x-6 px-6 py-5 sm:px-10 lg:px-20">
         <a
           href="/"
           className="rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand"
@@ -37,7 +37,7 @@ function Header({ page }) {
           <span className="sr-only">, home</span>
         </a>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3">
           <nav aria-label="Main">
             <a
               href="/work-areas"

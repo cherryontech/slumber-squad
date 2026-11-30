@@ -1178,6 +1178,295 @@ TUTORIALS["qa-testing/spot-gaps-in-test-coverage"] = {
   ],
 };
 
+// ---- More UX/UI tutorials ----
+// TODO (UX writer): DRAFT copy. Please review and rewrite in GroundWork's
+// voice.
+
+const PROTECT_PARTICIPANTS = {
+  title: "Protect participants",
+  text: "Replace names, companies, emails, and anything identifying with labels like P1 before you paste anything into AI.",
+};
+
+const NOTES_PROMPT =
+  "Act as a UX researcher. Summarize these interview notes for this research goal: [your research goal]. List the main points, and which participants said each one (like P1, P3). Include points where participants disagreed, and quote their own words where you can. Don't add conclusions that aren't in the notes. Notes: [paste your notes]";
+
+TUTORIALS["ux-ui/summarize-interview-notes"] = {
+  level: "Beginner",
+  topic: "UX Research",
+  intro:
+    "Use AI to turn raw interview notes into a clear summary of what you heard, then check every point against your notes.",
+  howAiCanHelp:
+    "After a round of interviews you can have pages of notes. AI can pull out the main points, group similar comments, and draft a summary in minutes. But it can merge different people's views, smooth over disagreements, or add conclusions nobody said. Use its summary as a first pass, and check every point against what participants actually told you.",
+  beforeYouStart: [
+    {
+      title: "Type up your notes",
+      text: "Put all your notes in one document, with who said what clearly marked.",
+    },
+    PROTECT_PARTICIPANTS,
+    {
+      title: "Know your goal",
+      text: "Have your research goal handy, so the summary focuses on what you wanted to learn.",
+    },
+  ],
+  toolsIntro:
+    "Any of these can summarize notes. Use the one your team already has, with a work account if possible.",
+  tools: AI_TOOLS,
+  prompt: NOTES_PROMPT,
+  exampleIntro:
+    "Here's the prompt filled in after interviews for a meal-planning app. Yours will look different, and that's fine.",
+  example:
+    "Act as a UX researcher. Summarize these interview notes for this research goal: understand how busy parents plan weekly meals. List the main points, and which participants said each one (like P1, P3). Include points where participants disagreed, and quote their own words where you can. Don't add conclusions that aren't in the notes. Notes: P1: plans every Sunday night on a paper list. “The kids change their minds by Wednesday.” P2: doesn't plan, decides around 5 pm, orders takeout twice a week. P3: uses a notes app and plans around the kids' sports practices.",
+  checklistIntro: "Before you share your summary, check that:",
+  checklist: [
+    "Every point matches something a participant said.",
+    "Each point shows who said it.",
+    "Disagreements are kept, not smoothed over.",
+    "There are no names or identifying details.",
+  ],
+  steps: [
+    {
+      title: "Prepare your notes",
+      description: "Clean them up and remove names.",
+      intro:
+        "Good notes in means a good summary out. A few minutes of cleanup helps a lot.",
+      panels: [
+        {
+          type: "compare",
+          left: {
+            heading: "Before you paste:",
+            items: [
+              {
+                label: "Label participants",
+                text: "P1, P2, P3 instead of names.",
+              },
+              {
+                label: "Remove details",
+                text: "Companies, locations, anything identifying.",
+              },
+              {
+                label: "Keep their words",
+                text: "Exact quotes are gold. Keep them in quotation marks.",
+              },
+            ],
+          },
+          right: {
+            heading: "Example:",
+            items: [
+              { text: "P1: “I plan everything on Sunday night.”" },
+              { text: "P2: “Honestly, I decide at 5 pm.”" },
+              { text: "P3: Plans around the kids' sports practices." },
+            ],
+          },
+        },
+      ],
+      task: "Clean up your notes and replace every name with a participant label.",
+    },
+    {
+      title: "Prepare your prompt",
+      description: "Give AI your goal and your notes.",
+      intro:
+        "Telling AI not to add its own conclusions keeps the summary true to what people said.",
+      panels: [
+        { type: "prompt", heading: "Copy this prompt:", text: NOTES_PROMPT },
+      ],
+      task: "Replace the highlighted parts with your goal and notes, then run the prompt.",
+    },
+    {
+      title: "Check every point",
+      description: "Compare the summary to your notes.",
+      intro:
+        "AI summaries can sound right and still be wrong. Go back to your notes for each point.",
+      panels: [
+        {
+          type: "list",
+          heading: "Watch for:",
+          items: [
+            { text: "Points nobody actually said." },
+            { text: "Two different opinions merged into one." },
+            { text: "One person's view written as if everyone agreed." },
+            { text: "Quotes that were reworded." },
+          ],
+        },
+      ],
+      task: "Check each point against your notes, and fix or remove anything that doesn't match.",
+      remember: "If it's not in your notes, it doesn't go in the summary.",
+    },
+    {
+      title: "Find the patterns",
+      description: "Group points into themes.",
+      intro:
+        "Once the points are right, look for what several people have in common.",
+      panels: [
+        {
+          type: "prompt",
+          heading: "Try this prompt:",
+          text: "Group these points into 3 to 5 themes. For each theme, say how many participants mentioned it and include one quote.",
+        },
+      ],
+      task: "Review the themes, rename any that don't fit, and check the counts.",
+      remember:
+        "A theme from one participant is an observation, not a pattern.",
+    },
+    {
+      title: "Share what you learned",
+      description: "Write a summary your team can use.",
+      intro:
+        "You're almost done! Turn your notes into something your team will actually read.",
+      panels: [
+        {
+          type: "list",
+          heading: "A good research summary includes:",
+          items: [
+            { text: "Your research goal." },
+            { text: "Who you talked to, without names." },
+            { text: "The main themes, with quotes." },
+            { text: "Open questions for next time." },
+          ],
+        },
+      ],
+      task: "Write a short summary and share it with your team.",
+    },
+  ],
+};
+
+const FEEDBACK_PROMPT =
+  "Act as a UX researcher. Here are [number] open-ended responses to the question: [the question you asked]. Group them into themes. For each theme, give a short name, how many responses fit it, and 2 example quotes copied exactly. Then list any responses that don't fit a theme. Responses: [paste the responses, one per line]";
+
+TUTORIALS["ux-ui/analyze-open-ended-feedback"] = {
+  level: "Intermediate",
+  topic: "UX Research",
+  intro:
+    "Use AI to sort open-ended survey answers or reviews into themes, then check the themes against the real responses.",
+  howAiCanHelp:
+    "Open-ended feedback, like survey comments, app reviews, or support tickets, is full of insight but slow to read. AI can sort hundreds of comments into themes, count how often each one comes up, and pull out example quotes. But it can miscount, build a theme out of a few loud comments, or miss feedback written in different words. Spot-check its work against the raw responses before you share anything.",
+  beforeYouStart: [
+    {
+      title: "Gather the feedback",
+      text: "Export the responses into one list, one response per line.",
+    },
+    {
+      title: "Protect people",
+      text: "Delete names, emails, order numbers, and anything identifying before you paste.",
+    },
+    {
+      title: "Know your question",
+      text: "Decide what you want to learn, like “Why do people cancel?”",
+    },
+  ],
+  toolsIntro:
+    "Any of these can sort feedback. For very long lists, Claude and ChatGPT can also read an uploaded spreadsheet.",
+  tools: AI_TOOLS,
+  prompt: FEEDBACK_PROMPT,
+  exampleIntro:
+    "Here's the prompt filled in for a sign-up survey. Yours will look different, and that's fine.",
+  example:
+    "Act as a UX researcher. Here are 120 open-ended responses to the question: “What almost stopped you from signing up?” Group them into themes. For each theme, give a short name, how many responses fit it, and 2 example quotes copied exactly. Then list any responses that don't fit a theme. Responses: (120 responses, one per line)",
+  checklistIntro: "Before you share your findings, check that:",
+  checklist: [
+    "The theme counts roughly match your own spot check.",
+    "Every quote is copied exactly from a real response.",
+    "Responses that didn't fit a theme weren't ignored.",
+    "There are no names or personal details.",
+  ],
+  steps: [
+    {
+      title: "Gather the responses",
+      description: "Collect the feedback in one list.",
+      intro: "Start with one clean list, so AI can read every response.",
+      panels: [
+        {
+          type: "compare",
+          left: {
+            heading: "Where feedback lives:",
+            items: [
+              { text: "Open-ended survey questions." },
+              { text: "App store or product reviews." },
+              { text: "Support tickets and chat logs." },
+            ],
+          },
+          right: {
+            heading: "Get it ready:",
+            items: [
+              { text: "One response per line." },
+              { text: "Names, emails, and order numbers removed." },
+              { text: "The original wording kept, typos and all." },
+            ],
+          },
+        },
+      ],
+      task: "Put your responses in one list and remove anything personal.",
+    },
+    {
+      title: "Prepare your prompt",
+      description: "Give AI the question and the responses.",
+      intro:
+        "Asking for counts and exact quotes makes the results easier to check.",
+      panels: [
+        { type: "prompt", heading: "Copy this prompt:", text: FEEDBACK_PROMPT },
+      ],
+      task: "Replace the highlighted parts and run the prompt.",
+    },
+    {
+      title: "Spot-check the themes",
+      description: "Make sure the themes hold up.",
+      intro:
+        "AI can miscount or file a comment under the wrong theme. Check a sample yourself.",
+      panels: [
+        {
+          type: "list",
+          heading: "How to check:",
+          items: [
+            { text: "Pick 10 responses at random and sort them yourself." },
+            { text: "Compare your sorting to AI's." },
+            { text: "Search your list for each quote to make sure it's real." },
+            { text: "Read every response that didn't fit a theme." },
+          ],
+        },
+      ],
+      task: "Spot-check 10 responses and fix any theme that doesn't hold up.",
+      remember: "A theme is only as good as the responses behind it.",
+    },
+    {
+      title: "Look for what's missing",
+      description: "Catch what the themes leave out.",
+      intro: "The most important feedback isn't always the most common.",
+      panels: [
+        {
+          type: "prompt",
+          heading: "Try this prompt:",
+          text: "Which responses mention a problem that none of the themes cover? Which themes might be about the same underlying issue?",
+        },
+        {
+          type: "list",
+          heading: "Ask yourself:",
+          items: [
+            {
+              text: "Did a small group raise something serious, like an accessibility barrier?",
+            },
+            { text: "Are two themes really the same problem?" },
+            { text: "Is anything surprising?" },
+          ],
+        },
+      ],
+      task: "Add any important feedback the themes missed.",
+    },
+    {
+      title: "Share the findings",
+      description: "Turn themes into next steps.",
+      intro:
+        "You're almost done! Share what you found in a way your team can act on.",
+      panels: [
+        {
+          type: "prompt",
+          heading: "Try this prompt:",
+          text: "Turn these themes into a short summary for my team: the top 3 themes, how many people mentioned each, one quote for each, and one suggested next step.",
+        },
+      ],
+      task: "Write your summary, double-check the numbers, and share it.",
+    },
+  ],
+};
+
 export function getTutorial(areaSlug, taskSlug) {
   return TUTORIALS[`${areaSlug}/${taskSlug}`];
 }

@@ -3,6 +3,10 @@
 // Everything about the logo lives in this one file (plus the block colors
 // in index.css), so a future logo change is a one-file swap.
 //
+// Size: 34px blocks + 24px text from tablet width up (Nov 30: the team
+// felt the first version was too understated); a bit smaller on phones so
+// the header still fits on one line.
+//
 // The blocks are decorative (aria-hidden), so screen readers read the
 // name once: "GroundWork".
 //
@@ -62,8 +66,8 @@ function BlocksMark({ className = "" }) {
 function Logo() {
   return (
     <span className="flex items-center gap-2">
-      <BlocksMark className="h-7 w-7 shrink-0" />
-      <span className="text-xl leading-7 font-bold tracking-[-0.02em] text-ink">
+      <BlocksMark className="h-6 w-6 shrink-0 sm:h-[34px] sm:w-[34px]" />
+      <span className="text-lg leading-6 font-bold tracking-[-0.02em] text-ink sm:text-2xl sm:leading-8">
         Ground<span className="text-brand">Work</span>
       </span>
     </span>

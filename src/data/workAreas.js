@@ -42,10 +42,9 @@ import { TUTORIALS } from "./tutorials.js";
 //   href         link to its tutorial; only tasks WITH a tutorial get one.
 //                The rest show as "Coming soon" and aren't clickable.
 //
-// TODO (content team): tools / format / minutes are PLACEHOLDERS
-// right now (see PLACEHOLDER_DETAILS below) so the Tool and Sort menus and
-// the card details have something to show. Add real values to a task here
-// and they replace the placeholder for that task.
+// No made-up details: a task only shows tools, format and minutes if
+// they're filled in here, so "Coming soon" cards show just their title.
+// Fill them in when the tutorial is written.
 //
 // Within a stage, list tasks most popular first: "Sort: Most popular"
 // and the All work areas preview (first 3 tasks) use this order.
@@ -73,8 +72,18 @@ const AREAS = [
             format: "Tutorial",
             minutes: 10,
           },
-          { title: "Summarize interview notes" },
-          { title: "Analyze open-ended feedback" },
+          {
+            title: "Summarize interview notes",
+            tools: ["Claude", "ChatGPT", "Copilot"],
+            format: "Tutorial",
+            minutes: 15,
+          },
+          {
+            title: "Analyze open-ended feedback",
+            tools: ["Claude", "ChatGPT", "Copilot"],
+            format: "Tutorial",
+            minutes: 20,
+          },
         ],
       },
       { name: "Define", tasks: [] },
@@ -89,7 +98,7 @@ const AREAS = [
     description: "Clean, analyze and visualize data.",
     intro:
       "Learn to find answers in data, and to question the ones you’re given. Start with the basics, try the tools, and see where the skills take you.",
-    featured: true,
+    featured: false,
     // TODO (team): which stage each task belongs to is a best guess
     stages: [
       { name: "Prepare", tasks: [{ title: "Clean up a spreadsheet" }] },
@@ -172,7 +181,7 @@ const AREAS = [
     description: "Find, report and prevent bugs.",
     intro:
       "Learn how to find problems before users do. Start with the basics, try the tools, and see where the skills take you.",
-    featured: false,
+    featured: true,
     stages: [
       {
         name: "Plan",
@@ -241,23 +250,6 @@ export function slugify(text) {
 // TODO (content team): placeholder card details, rotated across tasks so
 // the Tool filter and the Shortest sort have something to work
 // with. Delete this once real values are filled in above.
-const PLACEHOLDER_TOOLS = [
-  ["Claude", "ChatGPT", "Copilot"],
-  ["ChatGPT", "Claude"],
-  ["Copilot", "ChatGPT"],
-  ["Claude", "Gemini"],
-  ["ChatGPT", "Copilot", "Gemini"],
-];
-const PLACEHOLDER_MINUTES = [15, 10, 20, 15, 25, 10];
-// No placeholder "updated" dates: a made-up date would mislead people.
-
-function placeholderDetails(index) {
-  return {
-    tools: PLACEHOLDER_TOOLS[index % PLACEHOLDER_TOOLS.length],
-    format: "Tutorial",
-    minutes: PLACEHOLDER_MINUTES[index % PLACEHOLDER_MINUTES.length],
-  };
-}
 
 // The pages work with a flat task list where each task knows its stage,
 // so we flatten the outline above once here:
@@ -269,12 +261,11 @@ export const WORK_AREAS = AREAS.map((area) => {
     .flatMap((stage) =>
       stage.tasks.map((task) => ({ ...task, stage: stage.name }))
     )
-    .map((task, index) => {
+    .map((task) => {
       const slug = slugify(task.title);
       const hasTutorial = Boolean(TUTORIALS[`${area.slug}/${slug}`]);
       return {
-        ...placeholderDetails(index),
-        ...task, // real values win over placeholders
+        ...task,
         slug,
         hasTutorial,
         href: hasTutorial ? `/work-areas/${area.slug}/${slug}` : undefined,

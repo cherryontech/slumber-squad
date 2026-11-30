@@ -17,7 +17,7 @@ import { searchHref } from "../lib/search.js";
 function SearchForm({
   initialQuery = "",
   label = "Describe what you're working on",
-  placeholder = "e.g. “I need to turn user interviews into a readout”",
+  placeholder = "e.g. “help me write test cases”",
   className = "",
 }) {
   const [query, setQuery] = useState(initialQuery);

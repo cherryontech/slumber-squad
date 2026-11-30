@@ -679,6 +679,505 @@ TUTORIALS["development/draft-a-pull-request-description"] = {
   ],
 };
 
+// ---- QA/Testing tutorials ----
+// TODO (UX writer): DRAFT copy. Please review and rewrite in GroundWork's
+// voice.
+
+const PROTECT_PRODUCT = {
+  title: "Protect your data",
+  text: "Leave out customer names, real account details, passwords, and anything confidential. Use made-up test data instead.",
+};
+
+const CASES_PROMPT =
+  "Act as a QA tester. Write test cases for this feature: [describe the feature and its rules]. Include the normal path, edge cases, error cases, and accessibility checks for keyboard and screen reader users. Format each one as: title, steps, expected result.";
+
+TUTORIALS["qa-testing/write-test-cases"] = {
+  level: "Beginner",
+  topic: "Test planning",
+  intro:
+    "Use AI to draft test cases for a feature, including the edge cases and accessibility checks that are easy to forget, then make them your own.",
+  howAiCanHelp:
+    "AI can turn a short description of a feature into a long list of test cases in seconds, including odd inputs and error paths you might not think of. That's a fast way to start a test plan. But AI doesn't know your product's real rules, so it can invent expected results that are wrong. Treat its list as a first draft and check every case against how the feature should actually work.",
+  beforeYouStart: [
+    {
+      title: "Know the feature",
+      text: "Have the requirements, design, or user story handy, so you know what “working” means.",
+    },
+    {
+      title: "Know who uses it",
+      text: "Think about different people: someone in a hurry, someone on a phone, someone using a keyboard or a screen reader.",
+    },
+    PROTECT_PRODUCT,
+  ],
+  toolsIntro:
+    "Any of these can draft test cases. Use the one your team already has.",
+  tools: AI_TOOLS,
+  prompt: CASES_PROMPT,
+  exampleIntro:
+    "Here's the prompt filled in for a sign-up form. Yours will look different, and that's fine.",
+  example:
+    "Act as a QA tester. Write test cases for this feature: a sign-up form with name, email, and password fields. Email must be valid and not already used. Password must be at least 8 characters. Include the normal path, edge cases, error cases, and accessibility checks for keyboard and screen reader users. Format each one as: title, steps, expected result.",
+  checklistIntro: "Before you run your tests, check that:",
+  checklist: [
+    "Each case has steps a new tester could follow.",
+    "Each case has one specific expected result.",
+    "Errors and edge cases are covered, not just the normal path.",
+    "Keyboard and screen reader checks are included.",
+  ],
+  steps: [
+    {
+      title: "Understand the feature",
+      description: "Write down what it does and its rules.",
+      intro:
+        "You can't test something until you know what it's supposed to do.",
+      panels: [
+        {
+          type: "compare",
+          left: {
+            heading: "Ask yourself:",
+            items: [
+              { text: "What should the feature let people do?" },
+              { text: "What are its rules, like required fields or limits?" },
+              { text: "Who uses it, and on what devices?" },
+              { text: "What could go wrong?" },
+            ],
+          },
+          right: {
+            heading: "Example:",
+            intro: "A sign-up form:",
+            items: [
+              { label: "Goal", text: "Create an account." },
+              {
+                label: "Rules",
+                text: "Valid email, not already used. Password 8+ characters.",
+              },
+              {
+                label: "Risks",
+                text: "Typos, duplicate accounts, unclear error messages.",
+              },
+            ],
+          },
+        },
+      ],
+      task: "Write 2 or 3 sentences describing your feature and its rules.",
+    },
+    {
+      title: "Prepare your prompt",
+      description: "Give AI the feature and the format you want.",
+      intro:
+        "Asking for a set format (title, steps, expected result) gives you test cases you can use right away.",
+      panels: [
+        { type: "prompt", heading: "Copy this prompt:", text: CASES_PROMPT },
+      ],
+      task: "Replace the highlighted part with your description from step 1 and run the prompt.",
+    },
+    {
+      title: "Review the test cases",
+      description: "Check each one against the real rules.",
+      intro:
+        "AI-written test cases are often vague, or expect the wrong result. Read every one.",
+      panels: [
+        {
+          type: "list",
+          heading: "A good test case has:",
+          items: [
+            { text: "A short title that says what's being tested." },
+            { text: "Steps a new tester could follow without asking." },
+            { text: "One specific expected result." },
+            { text: "Test data to use, like a sample email." },
+          ],
+        },
+        {
+          type: "prompt",
+          heading: "Try this prompt:",
+          text: "Rewrite these test cases so each has exactly one expected result, and steps a new tester could follow without asking questions.",
+        },
+      ],
+      task: "Fix or remove any case with vague steps or a wrong expected result.",
+      remember:
+        "AI doesn't know your product's real rules. Check every expected result against the requirements.",
+    },
+    {
+      title: "Add what's missing",
+      description: "Cover the cases AI often skips.",
+      intro: "Some of the most important tests are the easiest to forget.",
+      panels: [
+        {
+          type: "compare",
+          left: {
+            heading: "Often missed:",
+            items: [
+              { text: "Empty fields and very long inputs." },
+              { text: "Using only a keyboard (Tab, Enter, Escape)." },
+              { text: "Error messages read out by a screen reader." },
+              { text: "Small phone screens and 200% zoom." },
+            ],
+          },
+          right: {
+            heading: "Example:",
+            items: [
+              {
+                label: "Keyboard",
+                text: "Tab to every field and submit with Enter.",
+              },
+              {
+                label: "Screen reader",
+                text: "The password error is read out when it appears.",
+              },
+              {
+                label: "Long input",
+                text: "A 200-character name doesn't break the layout.",
+              },
+            ],
+          },
+        },
+      ],
+      task: "Add at least 2 test cases from the “Often missed” list.",
+    },
+    {
+      title: "Prioritize and run",
+      description: "Test the riskiest things first.",
+      intro:
+        "You're almost done! You won't always have time to run everything, so start with what matters most.",
+      panels: [
+        {
+          type: "prompt",
+          heading: "Try this prompt:",
+          text: "Sort these test cases into high, medium, and low priority based on the risk to users, and explain each choice in one sentence.",
+        },
+        {
+          type: "list",
+          heading: "As you run them:",
+          items: [
+            { text: "Run the high-priority cases first." },
+            { text: "Mark each one passed, failed, or blocked." },
+            { text: "Write a bug report for anything that fails." },
+          ],
+        },
+      ],
+      task: "Run your high-priority test cases and record the results.",
+    },
+  ],
+};
+
+const BUG_PROMPT =
+  "Turn these notes into a clear bug report. Use these sections: Title, Steps to reproduce, Expected result, Actual result, Environment (browser, device, assistive tech), Severity. If something is missing, list it as a question instead of guessing. Notes: [paste your notes]";
+
+TUTORIALS["qa-testing/summarize-a-bug-report"] = {
+  level: "Beginner",
+  topic: "Bug reporting",
+  intro:
+    "Use AI to turn messy notes into a clear bug report that a developer can reproduce and fix.",
+  howAiCanHelp:
+    "Bugs often get reported as quick notes or chat messages. AI can sort those notes into a clear, consistent report and point out what's missing, like the browser or the exact steps. But it can't know what really happened, and it may fill gaps with guesses. You confirm every detail before the report goes to a developer.",
+  beforeYouStart: [
+    {
+      title: "Try it again",
+      text: "If you can, repeat what you did to see whether the bug happens every time.",
+    },
+    {
+      title: "Know your template",
+      text: "If your team has a bug report template, keep it open so the report matches.",
+    },
+    PROTECT_PRODUCT,
+  ],
+  toolsIntro:
+    "Any of these can tidy up a bug report. Use the one your team already has.",
+  tools: AI_TOOLS,
+  prompt: BUG_PROMPT,
+  exampleIntro:
+    "Here's the prompt filled in with quick notes from a test session. Yours will look different, and that's fine.",
+  example:
+    "Turn these notes into a clear bug report. Use these sections: Title, Steps to reproduce, Expected result, Actual result, Environment (browser, device, assistive tech), Severity. If something is missing, list it as a question instead of guessing. Notes: on the search page, typing then pressing enter in Edge with NVDA does nothing. Works in Chrome. Tried twice. Clicking the Search button works.",
+  checklistIntro: "Before you file the report, check that:",
+  checklist: [
+    "Someone else could reproduce the bug from the steps alone.",
+    "Expected and actual results are clearly different.",
+    "The browser, device, and any assistive tech are listed.",
+    "There's no personal or confidential information in it.",
+  ],
+  steps: [
+    {
+      title: "Gather what happened",
+      description: "Write down what you did and what you saw.",
+      intro:
+        "Rough notes are fine. AI will help with the format, but the facts have to come from you.",
+      panels: [
+        {
+          type: "compare",
+          left: {
+            heading: "Write down:",
+            items: [
+              { label: "What you did", text: "Each step, in order." },
+              {
+                label: "What you expected",
+                text: "What should have happened.",
+              },
+              { label: "What happened", text: "What you actually saw." },
+              {
+                label: "Where",
+                text: "Browser, device, and any assistive tech.",
+              },
+            ],
+          },
+          right: {
+            heading: "Also grab:",
+            items: [
+              { text: "A screenshot or short screen recording." },
+              { text: "The exact wording of any error message." },
+              { text: "How often it happens." },
+            ],
+          },
+        },
+      ],
+      task: "Write quick notes about the bug, even if they're messy.",
+    },
+    {
+      title: "Prepare your prompt",
+      description: "Give AI your notes and the sections you want.",
+      intro:
+        "Asking AI to list questions instead of guessing keeps made-up details out of your report.",
+      panels: [
+        { type: "prompt", heading: "Copy this prompt:", text: BUG_PROMPT },
+      ],
+      task: "Replace the highlighted part with your notes and run the prompt.",
+    },
+    {
+      title: "Fill in the gaps",
+      description: "Answer AI's questions yourself.",
+      intro:
+        "AI will point out what's missing. Find the real answers instead of letting it guess.",
+      panels: [
+        {
+          type: "list",
+          heading: "Common questions:",
+          items: [
+            { text: "Does it happen every time?" },
+            { text: "Does it happen in another browser or device?" },
+            { text: "Did it start after a recent change?" },
+            { text: "Who is affected?" },
+          ],
+        },
+      ],
+      task: "Answer the questions AI listed and add the answers to your report.",
+      remember: "Never let AI invent steps you didn't take.",
+    },
+    {
+      title: "Set the severity",
+      description: "Decide how serious the bug is.",
+      intro:
+        "Severity helps the team decide what to fix first. AI can suggest one, but you know the impact best.",
+      panels: [
+        {
+          type: "compare",
+          left: {
+            heading: "Severity levels:",
+            items: [
+              {
+                label: "Critical",
+                text: "Blocks a main task for everyone, or for anyone using assistive tech.",
+              },
+              {
+                label: "High",
+                text: "Breaks a feature, with no easy workaround.",
+              },
+              {
+                label: "Medium",
+                text: "Something's wrong, but there's a workaround.",
+              },
+              { label: "Low", text: "Cosmetic, like a typo or spacing." },
+            ],
+          },
+          right: {
+            heading: "Ask yourself:",
+            items: [
+              { text: "Who can't do what?" },
+              { text: "Is there a workaround?" },
+              { text: "How many people could run into it?" },
+            ],
+          },
+        },
+      ],
+      task: "Choose a severity and add one sentence explaining why.",
+      remember:
+        "A bug that blocks screen reader users isn't low severity just because few people reported it.",
+    },
+    {
+      title: "File the report",
+      description: "Give it a clear title and send it.",
+      intro:
+        "You're almost done! A clear title helps the right person find and fix the bug faster.",
+      panels: [
+        {
+          type: "prompt",
+          heading: "Try this prompt:",
+          text: "Write 3 short, specific titles for this bug report that say what's broken and where.",
+        },
+        {
+          type: "list",
+          heading: "Before you file it:",
+          items: [
+            { text: "Search for an existing report of the same bug." },
+            { text: "Add labels, like “accessibility”." },
+            { text: "Attach your screenshot or recording." },
+          ],
+        },
+      ],
+      task: "File your bug report in your team's tracker.",
+    },
+  ],
+};
+
+const GAPS_PROMPT =
+  "Act as a senior QA engineer. Here's a feature and the tests we already have. List important scenarios we're not testing yet, grouped by risk (high, medium, low), and explain why each one matters. Feature: [describe the feature]. Current tests: [paste your list of tests]";
+
+TUTORIALS["qa-testing/spot-gaps-in-test-coverage"] = {
+  level: "Intermediate",
+  topic: "Test strategy",
+  intro:
+    "Use AI to review your existing tests, find what's missing, and decide which gaps are worth closing.",
+  howAiCanHelp:
+    "It's hard to see what you're not testing. AI can look at a feature and your current tests and suggest scenarios you've missed, grouped by risk. It's a fast second opinion. But it doesn't know your users, your history of bugs, or what your team has time for. It will suggest things that don't apply. Your job is to decide which gaps matter.",
+  beforeYouStart: [
+    {
+      title: "Gather your tests",
+      text: "Have a list of your current test cases, or the names of your automated tests.",
+    },
+    {
+      title: "Know the history",
+      text: "Look at past bug reports for this feature. Old bugs often point to new gaps.",
+    },
+    PROTECT_PRODUCT,
+  ],
+  toolsIntro:
+    "Any of these can review test coverage. Use the one your team already has.",
+  tools: AI_TOOLS,
+  prompt: GAPS_PROMPT,
+  exampleIntro:
+    "Here's the prompt filled in for a password reset flow. Yours will look different, and that's fine.",
+  example:
+    "Act as a senior QA engineer. Here's a feature and the tests we already have. List important scenarios we're not testing yet, grouped by risk (high, medium, low), and explain why each one matters. Feature: a password reset flow. The user enters their email, gets a link, and sets a new password. Current tests: a valid email sends a link; the new password saves; the user can log in with the new password.",
+  checklistIntro: "Before you share your plan, check that:",
+  checklist: [
+    "You know which risks matter most for your users.",
+    "Every gap you kept could really happen in your product.",
+    "High-risk gaps have a test, or a plan for one.",
+    "You wrote down what you chose not to test, and why.",
+  ],
+  steps: [
+    {
+      title: "List what's covered",
+      description: "Collect your current tests.",
+      intro:
+        "To find gaps, you first need a clear picture of what's already tested.",
+      panels: [
+        {
+          type: "compare",
+          left: {
+            heading: "Gather:",
+            items: [
+              { text: "Your test cases or test file names." },
+              { text: "Past bug reports for this feature." },
+              { text: "Notes on what changed recently." },
+            ],
+          },
+          right: {
+            heading: "Example:",
+            intro: "Password reset, current tests:",
+            items: [
+              { text: "A valid email sends a link." },
+              { text: "The new password saves." },
+              { text: "The user can log in with the new password." },
+            ],
+          },
+        },
+      ],
+      task: "Write a short list of what your tests already cover.",
+    },
+    {
+      title: "Prepare your prompt",
+      description: "Give AI the feature and your tests.",
+      intro:
+        "Asking AI to group gaps by risk makes it easier to decide what to do first.",
+      panels: [
+        { type: "prompt", heading: "Copy this prompt:", text: GAPS_PROMPT },
+      ],
+      task: "Replace the highlighted parts with your feature and your list from step 1, then run the prompt.",
+    },
+    {
+      title: "Sort the suggestions",
+      description: "Keep the gaps that matter.",
+      intro:
+        "AI will suggest more than you need. Sort its list before you write a single test.",
+      panels: [
+        {
+          type: "compare",
+          left: {
+            heading: "Keep it if:",
+            items: [
+              { text: "It could really happen to your users." },
+              { text: "It would hurt users or the business." },
+              { text: "It isn't already covered somewhere else." },
+            ],
+          },
+          right: {
+            heading: "Skip it if:",
+            items: [
+              { text: "It doesn't apply to your product." },
+              { text: "Another test already covers it." },
+              { text: "It's too unlikely to be worth the time." },
+            ],
+          },
+        },
+      ],
+      task: "Mark each suggestion as keep or skip.",
+      remember: "AI lists possibilities. You decide what's worth testing.",
+    },
+    {
+      title: "Check the usual blind spots",
+      description: "Look where gaps often hide.",
+      intro:
+        "Some gaps show up again and again, and AI doesn't always mention them.",
+      panels: [
+        {
+          type: "list",
+          heading: "Common blind spots:",
+          items: [
+            { text: "Accessibility: keyboard, screen readers, and zoom." },
+            { text: "Different browsers, devices, and slow connections." },
+            {
+              text: "Two things at once, like double clicks or two open tabs.",
+            },
+            {
+              text: "Expired links, old sessions, and data from before a change.",
+            },
+          ],
+        },
+        {
+          type: "prompt",
+          heading: "Try this prompt:",
+          text: "For this feature, what could go wrong for someone using only a keyboard or a screen reader? List specific scenarios to test.",
+        },
+      ],
+      task: "Add any blind spots that apply to your keep list.",
+    },
+    {
+      title: "Plan and share",
+      description: "Decide what to add now and what can wait.",
+      intro:
+        "You're almost done! Turn your list into a plan your team can act on.",
+      panels: [
+        {
+          type: "prompt",
+          heading: "Try this prompt:",
+          text: "Turn this list of gaps into a short test plan update for my team: what we'll add now, what we'll add later, and what we won't test and why.",
+        },
+      ],
+      task: "Write tests for your high-risk gaps, and share the plan with your team.",
+    },
+  ],
+};
+
 export function getTutorial(areaSlug, taskSlug) {
   return TUTORIALS[`${areaSlug}/${taskSlug}`];
 }

@@ -169,17 +169,42 @@ const AREAS = [
   {
     slug: "qa-testing",
     name: "QA/Testing",
-    description: "",
+    description: "Find, report and prevent bugs.",
     intro:
       "Learn how to find problems before users do. Start with the basics, try the tools, and see where the skills take you.",
     featured: false,
     stages: [
       {
-        name: "Coming soon",
+        name: "Plan",
         tasks: [
-          { title: "Write test cases" },
-          { title: "Summarize a bug report" },
-          { title: "Spot gaps in test coverage" },
+          {
+            title: "Write test cases",
+            tools: ["Claude", "ChatGPT", "Copilot"],
+            format: "Tutorial",
+            minutes: 15,
+          },
+        ],
+      },
+      {
+        name: "Review",
+        tasks: [
+          {
+            title: "Spot gaps in test coverage",
+            tools: ["Claude", "ChatGPT", "Copilot"],
+            format: "Tutorial",
+            minutes: 15,
+          },
+        ],
+      },
+      {
+        name: "Report",
+        tasks: [
+          {
+            title: "Summarize a bug report",
+            tools: ["Claude", "ChatGPT", "Copilot"],
+            format: "Tutorial",
+            minutes: 10,
+          },
         ],
       },
     ],

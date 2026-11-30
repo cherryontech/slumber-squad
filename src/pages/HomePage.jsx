@@ -24,9 +24,6 @@ const HOW_IT_WORKS = [
   { title: "Use it", text: "Walk away with skills you can apply at work." },
 ];
 
-// "Start with the basics" opens the AI basics intro tutorial
-const BASICS_HREF = "/basics";
-
 const primaryButton =
   "inline-block rounded-full bg-brand px-6 py-2 text-base leading-[22px] font-semibold text-white hover:bg-brand-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
 const outlineButton =
@@ -162,9 +159,6 @@ function HomePage() {
         <div className="flex flex-wrap justify-center gap-3">
           <a href="/work-areas" className={primaryButton}>
             Browse Tutorials
-          </a>
-          <a href={BASICS_HREF} className={outlineButton}>
-            Start with the basics
           </a>
         </div>
       </section>

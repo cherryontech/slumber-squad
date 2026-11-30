@@ -37,10 +37,10 @@
 }
 
 /*
-  Dark mode. <html data-theme="dark"> switches it on. Who sets it:
+  Dark mode: the DEFAULT for everyone (team decision, Nov 30).
+  <html data-theme="dark"> switches it on. Who sets it:
   - a tiny script in index.html, before the page draws (so there's no
-    white flash): your saved choice if you used the toggle, otherwise your
-    device setting (Settings > Display, or "prefers-color-scheme")
+    flash): dark, unless the visitor picked light with the toggle
   - the light/dark button in the header (components/ThemeToggle.jsx)
   It works by giving every color token above a dark version, so all the
   bg-brand, text-ink, border-line... classes switch automatically.
@@ -82,6 +82,20 @@
 /* Photos a touch dimmer so they don't glare next to dark surfaces */
 :root[data-theme="dark"] img[src^="/images/"] {
   filter: brightness(0.9);
+}
+
+/* Logo block colors (components/Logo.jsx), light then dark */
+:root {
+  --logo-1: #c084fc;
+  --logo-2: #9333ea;
+  --logo-3: #6e11b0;
+  --logo-4: #59168b;
+}
+:root[data-theme="dark"] {
+  --logo-1: #f3e8ff;
+  --logo-2: #d8b4fe;
+  --logo-3: #c084fc;
+  --logo-4: #a855f7;
 }
 
 :root {

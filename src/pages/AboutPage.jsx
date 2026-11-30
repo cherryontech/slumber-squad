@@ -80,9 +80,7 @@ function AboutPage() {
             <h2 id="who-heading" className={sectionHeading}>
               Who made it
             </h2>
-            <p>
-              GroundWork was built by the slumber-squad team at Cherry on Tech.
-            </p>
+            <p>GroundWork was built by Slumber Squad at Cherry on Tech.</p>
           </section>
 
           <a

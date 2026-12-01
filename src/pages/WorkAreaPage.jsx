@@ -17,11 +17,12 @@ const SORT_OPTIONS = [
 
 // One page per work area, e.g. /work-areas/ux-ui (Figma: Final - ux-ui).
 // Everything on it comes from that area's entry in data/workAreas.js,
-// so every area gets this page for free, plus its "About" section from
-// data/areaDetails.js.
+// so every area gets this page for free, plus its "What's UX/UI?" card
+// (components/AreaAbout.jsx, content in data/areaDetails.js) under the
+// title.
 //
 // "Coming soon" areas (no tutorials yet) get the same page without the
-// filters: a "Coming soon" pill, the planned tasks, and the About copy,
+// filters: a "Coming soon" pill, the "What's ...?" card, and the planned tasks,
 // so people can learn about the field before its tutorials are ready.
 //
 // Tasks with a tutorial are listed first as clickable white cards
@@ -115,11 +116,14 @@ function WorkAreaPage({ area }) {
             <p className="max-w-3xl text-base leading-[22px]">{intro}</p>
           )}
         </div>
+        {/* "What's UX/UI?": collapsed on areas with tutorials, open on
+            "coming soon" areas where it's the main content */}
+        {details && (
+          <AreaAbout name={name} details={details} defaultOpen={!available} />
+        )}
       </div>
 
-      {!available && (
-        <ComingSoonTasks name={name} tasks={tasks} details={details} />
-      )}
+      {!available && <ComingSoonTasks name={name} tasks={tasks} />}
 
       {/* Tasks */}
       {available && (
@@ -209,19 +213,12 @@ function WorkAreaPage({ area }) {
           )}
         </section>
       )}
-
-      {available && details && (
-        <div className="px-6 pt-6 pb-12 sm:px-10 lg:px-20">
-          <AreaAbout name={name} details={details} />
-        </div>
-      )}
     </div>
   );
 }
 
-// A "coming soon" area: the planned tasks as a simple list, then the About
-// copy (if the team has written it)
-function ComingSoonTasks({ name, tasks, details }) {
+// A "coming soon" area: the planned tasks as a simple list
+function ComingSoonTasks({ name, tasks }) {
   return (
     <div className="flex flex-1 flex-col gap-8 px-6 py-8 sm:px-10 lg:px-20">
       <section
@@ -252,7 +249,6 @@ function ComingSoonTasks({ name, tasks, details }) {
           Browse available tutorials
         </a>
       </section>
-      {details && <AreaAbout name={name} details={details} />}
     </div>
   );
 }

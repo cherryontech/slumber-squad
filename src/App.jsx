@@ -118,7 +118,8 @@ function Page({ route }) {
     case "work-areas":
       return <WorkAreasPage />;
     case "work-area":
-      return <WorkAreaPage area={route.area} />;
+      // key: a fresh page (filters, "Read more") for each area
+      return <WorkAreaPage key={route.area.slug} area={route.area} />;
     case "tutorial":
       return <TutorialPage {...route} />;
     case "tutorial-step":

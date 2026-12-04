@@ -275,14 +275,11 @@ For manual screen reader testing, use NVDA on Windows (Chrome, Edge or Firefox) 
 
 Built by **Slumber Squad** at **Cherry on Tech**.
 
-<!-- TODO (team): add names, roles and GitHub or LinkedIn links -->
-
-| Name | Role        |
-| ---- | ----------- |
-|      | Design      |
-|      | UX writing  |
-|      | Development |
-|      | Product     |
+| Name               | Role        | LinkedIn                                                                     |
+| ------------------ | ----------- | ---------------------------------------------------------------------------- |
+| Mariana Pineda     | Design      | [Mariana on LinkedIn](https://www.linkedin.com/in/mariana-pineda-a8b0a9243/) |
+| Alyssa Keil        | UX writing  | <!-- TODO: add Alyssa's LinkedIn link -->                                    |
+| Michelle Armstrong | Development | [Michelle on LinkedIn](https://www.linkedin.com/in/linmicarm/)               |
 
 **Photos:** hero and About photos by [Christina @ wocintechchat.com M](https://unsplash.com/@wocintechchat) on Unsplash, under the [Unsplash License](https://unsplash.com/license).
 
